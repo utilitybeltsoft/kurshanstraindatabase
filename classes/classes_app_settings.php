@@ -2,17 +2,18 @@
 
 class AppSettings {
   private const APPDATA_DIR = '/opt/straindatabase/appdata';
-  private const SETTINGS_FILE = '/opt/straindatabase/appdata/app_settings.php';
-  private const OKTA_SETTINGS_FILE = '/opt/straindatabase/appdata/okta_settings.php';
+  private const PERI_WEB_ROOT = '/var/www/html/ku/kurshanlabdatabase.org';
+  private const PERI_APPDATA_DIR = '/home/ku/kurshanlabdatabase.org/appdata';
 
   private static ?array $settings_prop = NULL;
 
   private static function settings(): array {
     if (self::$settings_prop === NULL) {
-      if (!is_readable(self::SETTINGS_FILE)) {
-        throw new RuntimeException('App settings file not found: ' . self::SETTINGS_FILE);
+      $settingsFile = self::appdataDirectory() . '/app_settings.php';
+      if (!is_readable($settingsFile)) {
+        throw new RuntimeException('App settings file not found: ' . $settingsFile);
       }
-      $settings = require(self::SETTINGS_FILE);
+      $settings = require($settingsFile);
       if (!is_array($settings)) {
         throw new RuntimeException('App settings file must return an array.');
       }
@@ -30,11 +31,12 @@ class AppSettings {
   }
 
   public static function oktaSettings(): array {
-    if (!is_readable(self::OKTA_SETTINGS_FILE)) {
-      throw new RuntimeException('Okta settings file not found: ' . self::OKTA_SETTINGS_FILE);
+    $settingsFile = self::appdataDirectory() . '/okta_settings.php';
+    if (!is_readable($settingsFile)) {
+      throw new RuntimeException('Okta settings file not found: ' . $settingsFile);
     }
 
-    $settings = require(self::OKTA_SETTINGS_FILE);
+    $settings = require($settingsFile);
     if (!is_array($settings)) {
       throw new RuntimeException('Okta settings file must return an array.');
     }
@@ -53,15 +55,20 @@ class AppSettings {
   }
 
   public static function appdataDirectory(): string {
+    // __DIR__ follows the html symlink to the physical deployment location.
+    // This also works in CLI scripts, without DOCUMENT_ROOT or HTTP headers.
+    if (dirname(__DIR__) === self::PERI_WEB_ROOT) {
+      return self::PERI_APPDATA_DIR;
+    }
     return self::APPDATA_DIR;
   }
 
   public static function loggingFilesDirectory(): string {
-    return self::APPDATA_DIR . '/logging_files';
+    return self::appdataDirectory() . '/logging_files';
   }
 
   public static function sequenceFilesDirectory(): string {
-    return self::APPDATA_DIR . '/sequence_files';
+    return self::appdataDirectory() . '/sequence_files';
   }
 
   public static function databaseUser(): string {
