@@ -4,7 +4,7 @@ New users should start with/start/registration_landing.php. This page is an on
 
 login_landing.php is directed by login.php to the start/start.php page where all the action is.
 
-classes_database.php uses classes/classes_app_settings.php to load app settings files stored outside the web root. The app settings file replaces the older db_settings.php file. The configured appdata directory is /opt/straindatabase/appdata, with app settings in app_settings.php, Okta settings in okta_settings.php, log files in logging_files, and uploaded sequence files in sequence_files.
+classes_database.php uses classes/classes_app_settings.php to load app settings files stored outside the web root. The app settings file replaces the older db_settings.php file. The default appdata directory is /opt/straindatabase/appdata (Elisa). At Peri's physical web root /var/www/html/ku/kurshanlabdatabase.org, the app instead uses /home/ku/kurshanlabdatabase.org/appdata. Both contain app_settings.php, logging_files, and sequence_files. Only Elisa needs okta_settings.php; Peri uses local password login. See deployment-peri.md for setup.
 
 The app settings file must return an array with these keys:
 
