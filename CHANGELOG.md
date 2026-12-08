@@ -1,5 +1,11 @@
 # Build history
 
+## 2026-12-08 — Strain creation handoff logging
+
+- Creation logs now explicitly record either "not yet handed off" or
+  "handed off on YYYY-MM-DD", using the saved handoff date. This covers both
+  lab-produced and externally sourced strains.
+
 ## 2026-12-07 — Peri's first build
 
 - Supports Peri's TigerTech layout: private app data under

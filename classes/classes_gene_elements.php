@@ -817,6 +817,13 @@
 			}
 		}
 
+		private function handoffLogDescription(): string {
+			if ($this->actualDateHandedOff_prop === NULL || $this->actualDateHandedOff_prop === '') {
+				return "; not yet handed off";
+			}
+			return "; handed off on " . $this->actualDateHandedOff_prop;
+		}
+
 		protected function fillLastVialerString(&$lastVialString_param) {
 			if ($this->actualIsLastVial_prop != 0) {
 				$lastVialString_param = "; this is the last vial";
@@ -891,7 +898,7 @@
 				$this->fillNitrogenFreeze($nitrogenFreezeString_param);
 				$this->fillHighValueStrain($highValueReasonString_param);
 
-				$theStrainLog = "added strain: " . $this->actualElementName_prop . $theIsolationName . $theComment . "'; frozen on " . $this->actualDateFrozen_prop . "; thawed on " . $this->actualDateThawed_prop . "; located at " . $this->actualFullFreezerNumber . ", " . $this->actualFullNitrogenNumber . $allelesAndTransGenesForStrainString . $theLastVialString . $nitrogenFreezeString_param . $highValueReasonString_param  . " ; author is " . $this->translateSessionToUser();
+				$theStrainLog = "added strain: " . $this->actualElementName_prop . $theIsolationName . $theComment . "'; frozen on " . $this->actualDateFrozen_prop . $this->handoffLogDescription() . "; thawed on " . $this->actualDateThawed_prop . "; located at " . $this->actualFullFreezerNumber . ", " . $this->actualFullNitrogenNumber . $allelesAndTransGenesForStrainString . $theLastVialString . $nitrogenFreezeString_param . $highValueReasonString_param  . " ; author is " . $this->translateSessionToUser();
 				$this->actualLoggingObject->appendToLog($theStrainLog);
 
 				$this->commit();
@@ -920,7 +927,7 @@
 				$this->fillNitrogenFreeze($nitrogenFreezeString_param);
 				$this->fillHighValueStrain($highValueReasonString_param);
 
-				$theStrainLog = "added strain: " . $theSubGeneName . $theIsolationName . $theComment . "', frozen on " . $this->actualDateFrozen_prop . "; thawed on " . $this->actualDateThawed_prop . "; located at " . $this->actualFullFreezerNumber . ", " . $this->actualFullNitrogenNumber . $allelesAndTransGenesForStrainString . $theLastVialString . $nitrogenFreezeString_param . $highValueReasonString_param . " ; author is " . $this->translateSessionToUser();
+				$theStrainLog = "added strain: " . $theSubGeneName . $theIsolationName . $theComment . "', frozen on " . $this->actualDateFrozen_prop . $this->handoffLogDescription() . "; thawed on " . $this->actualDateThawed_prop . "; located at " . $this->actualFullFreezerNumber . ", " . $this->actualFullNitrogenNumber . $allelesAndTransGenesForStrainString . $theLastVialString . $nitrogenFreezeString_param . $highValueReasonString_param . " ; author is " . $this->translateSessionToUser();
 				$this->actualLoggingObject->appendToLog($theStrainLog);
 
 				return true;
