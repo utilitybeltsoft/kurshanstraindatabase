@@ -535,7 +535,7 @@
                   } else {
                     echo "<input type='checkbox' class='form-check-input handoff ' $theHandOffButtonState name='handedOffState_buttonValue' id='handoffButtonID'>";
                   }
-                  echo "<label class='form-check-label' for='frozenButtonID'>Handed Off?</label>";
+                  echo "<label class='form-check-label' for='handoffButtonID'>Handed Off?</label>";
                 echo "</div>";
               // forces some space
               echo "<span>" . ($theOriginalHandOffDate ?: '&nbsp;') . "</span>";
@@ -586,7 +586,7 @@
                   } else {
                     echo "<input type='checkbox' class='form-check-input handoff ' $theHandOffButtonState name='handedOffState_buttonValue'  id='handoffButtonID'>";
                   }
-                  echo "<label class='form-check-label' for='frozenButtonID'>Handed Off?</label>";
+                  echo "<label class='form-check-label' for='handoffButtonID'>Handed Off?</label>";
                 echo "</div>";
               // forces some space
               echo "<span>" . ($theOriginalHandOffDate ?: '&nbsp;') . "</span>";
