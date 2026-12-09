@@ -1,5 +1,13 @@
 # Build history
 
+## 2026-12-08 — Correct handoff checkbox labels
+
+- In both administrator and regular-user strain forms, clicking "Handed Off?"
+  now targets the handoff checkbox. Previously the label targeted the Frozen
+  checkbox, which is disabled for administrators and absent for regular users.
+- This fixes label interaction; it does not change handoff rules or establish
+  the cause of the reported missing strains.
+
 ## 2026-12-08 — Strain creation handoff logging
 
 - Creation logs now explicitly record either "not yet handed off" or
