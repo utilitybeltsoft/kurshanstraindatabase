@@ -1,5 +1,23 @@
 # Build history
 
+## 2026-12-09 — Confirm dashboard saves and trace live requests
+
+- Handoff, sendback, and final-move buttons now wait for a confirmed save before
+  reloading, replacing the fixed one-second delay. Failed requests display an
+  error and re-enable the controls. Repeated confirmation is blocked while saving.
+- The status endpoint returns JSON and verifies the saved date. Database errors
+  now produce a failure response instead of an apparent successful request.
+- The dashboard versions its JavaScript URL to refresh cached copies after deployment.
+- Temporary `strain-status-debug` entries in the PHP error log record request
+  references, acting author IDs, actions, before/after status fields, completion
+  phases, HTTP statuses, and timing. No passwords, session IDs, or CSRF tokens
+  are recorded. Diagnostics default on for Peri and off for Elisa.
+- To turn diagnostics off after troubleshooting, add
+  `'strain_status_diagnostics' => false,` to the array returned by the private
+  `app_settings.php`. Normal activity logging and save confirmation remain active.
+- Verified delayed/failed requests with JavaScript regression tests and all
+  status actions, CSRF failures, and forced SQL failures in an isolated local database.
+
 ## 2026-12-08 — Correct handoff checkbox labels
 
 - In both administrator and regular-user strain forms, clicking "Handed Off?"

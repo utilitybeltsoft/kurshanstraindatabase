@@ -65,38 +65,42 @@ async function displayDate(whichProcess, theButtonID,strainID) {
     }
 }
 
-function processStrain(whichProcess, strainID, theButtonID, checkBoxState) {
-	try {
-	  var csrfToken = document.querySelector('input[name="csrf_token"]').value;
-	  $.ajax({
-	    url: '../strain_processing/process_strain.php',
-	    method: 'POST',
-	    data: { strainID: strainID, whichProcess: whichProcess, checkBoxState: checkBoxState, csrf_token: csrfToken },
-	    success: function(data) {
-	    	// should run only for frozen and freeze
-	    	switch(whichProcess) {
-	    	case "frozen":
-	    	case "survival":
-	    		setCheckBoxValue(whichProcess, theButtonID, strainID);
-	    		break;
-	    	}
-	    	setEnableStateOfCheckBoxes(whichProcess,theButtonID, strainID);
-	    	displayDate(whichProcess, theButtonID,strainID);
-
-	    },
-	    error: function(error) {
-	   
-	    }
-	  });
-	} catch (error) {
-	    	console.log("Error in processStrain:", error);
-	  	}
+async function processStrain(whichProcess, strainID, theButtonID, checkBoxState) {
+    var csrfToken = document.querySelector('input[name="csrf_token"]').value;
+    var result = await $.ajax({
+        url: '../strain_processing/process_strain.php',
+        method: 'POST',
+        dataType: 'json',
+        data: { strainID: strainID, whichProcess: whichProcess, checkBoxState: checkBoxState, csrf_token: csrfToken }
+    });
+    if (!result || result.success !== true) {
+        throw new Error('The server did not confirm the update.');
+    }
+    if (whichProcess === 'frozen' || whichProcess === 'survival') {
+        await setCheckBoxValue(whichProcess, theButtonID, strainID);
+        await setEnableStateOfCheckBoxes(whichProcess, theButtonID, strainID);
+        await displayDate(whichProcess, theButtonID, strainID);
+    }
+    return result;
 }
 
-// can we institue a delay to make this work? (working around race condition)
+function showStrainActionError(error) {
+    console.error('Strain action failed:', error);
+    var message = 'The update could not be confirmed. Reload the page to check its status before retrying.';
+    if (error && error.status === 403) {
+        message = 'The request was rejected. Reload the page and sign in again before retrying.';
+    }
+    var requestID = error && error.responseJSON && error.responseJSON.request_id;
+    if (requestID) {
+        message += ' Diagnostic reference: ' + requestID;
+    }
+    window.alert(message);
+}
+
+// Refresh the activity log after a confirmed status update.
 function updateLog() {
 	try {
-	  $.ajax({
+	  return $.ajax({
 	    url: '../strain_processing/update_log.php',
 	    method: 'POST',
 	    success: function(data) {
@@ -131,7 +135,7 @@ function returnCheckBoxValue(whichProcess, strainID) {
 }
 
 function setCheckBoxValue(whichProcess, theButtonID, strainID) {
-	$.ajax({
+	return $.ajax({
 	    url: '../strain_processing/return_checkbox_status.php',
 	    type: 'POST',
 	    dataType: 'json',
@@ -225,7 +229,7 @@ function handleStrainButtons() {
 		theSendBackButtons[theIndex].addEventListener('click',processStrainButtonClick);
 	}
 
-	cancelButton.addEventListener('click', () => {
+	cancelButton.addEventListener('click', (event) => {
 		event.preventDefault();
 	  	confirmationDialog.close();
 
@@ -236,44 +240,51 @@ function handleStrainButtons() {
 	  	$('#' + theButtonID).prop('checked', !isChecked);
 	});
 
-	okButton.addEventListener('click', (event) => {
-	    event.preventDefault();
-	    confirmationDialog.close();
+    okButton.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (okButton.disabled) {
+            return;
+        }
+        okButton.disabled = true;
+        confirmationDialog.close();
 
-	    (async () => { 
-	    	// okButton.dataset.clickedButtonId = "handoff-button-row-" . $theRowNumber . "-strainid-" . $theStrainID['strain_id'] . "-strain_name-" . $theStrainName;
-	        var theButtonID = okButton.dataset.clickedButtonId;
-	        var theButtonIDParts = theButtonID.split('-');
-	        var whichProcess = theButtonIDParts[0];
-	        var rowNumber = theButtonIDParts[3];
-	        var strainID = theButtonIDParts[5];
+        var theButtonID = okButton.dataset.clickedButtonId;
+        var theButtonIDParts = theButtonID.split('-');
+        var whichProcess = theButtonIDParts[0];
+        var strainID = theButtonIDParts[5];
+        var actionButton = document.getElementById(theButtonID);
+        var disableActionButton = actionButton && actionButton.tagName === 'BUTTON';
+        if (disableActionButton) {
+            actionButton.disabled = true;
+        }
 
-	        var checkBoxState = "not used";
-	        if (whichProcess == "frozen" || whichProcess == "survival") {
-	            try {
-	                checkBoxState = (await returnCheckBoxValue(whichProcess, strainID)) !== "null"; // when not null, it contains a date
-	            } catch (error) {
-	                console.log("Error getting checkbox state:", error);
-	            }
-	        }
+        try {
+            var checkBoxState = 'not used';
+            if (whichProcess === 'frozen' || whichProcess === 'survival') {
+                checkBoxState = (await returnCheckBoxValue(whichProcess, strainID)) !== 'null';
+            }
+            await processStrain(whichProcess, strainID, theButtonID, checkBoxState);
 
-	        // if the user chose survival and the checkbox comes back false, the user also wants the strain to be de-handed off
-	
-	        processStrain(whichProcess, strainID, theButtonID, checkBoxState);
-	       
-	        // we need to not only remove it from the current list but also add it to the other list
-	        // BUGFixed, left out finaldestination
-	        if ( (whichProcess == "handoff") || (whichProcess == "sendback") || (whichProcess == "finaldestination")) {
-	        	setTimeout(() => {
-	            	window.location.reload();
-	        	}, 1000); 
-	        } else {
-	        	setTimeout(() => {
-	            	updateLog();
-	        	}, 1000); 
-	        }
-	        
-    })();
-});
-
+            if (whichProcess === 'handoff' || whichProcess === 'sendback' || whichProcess === 'finaldestination') {
+                window.location.reload();
+            } else {
+                await updateLog();
+            }
+        } catch (error) {
+            showStrainActionError(error);
+            if (whichProcess === 'frozen' || whichProcess === 'survival') {
+                // Undo the optimistic checkbox appearance using the stored value.
+                try {
+                    await setCheckBoxValue(whichProcess, theButtonID, strainID);
+                } catch (refreshError) {
+                    console.error('Could not refresh checkbox status:', refreshError);
+                }
+            }
+        } finally {
+            okButton.disabled = false;
+            if (disableActionButton) {
+                actionButton.disabled = false;
+            }
+        }
+    });
 }

@@ -83,6 +83,12 @@ class AppSettings {
     return self::get('instance_key');
   }
 
+  public static function strainStatusDiagnosticsEnabled(): bool {
+    $settings = self::settings();
+    // Temporary deployment diagnostics. Disable with this setting set to false.
+    return ($settings['strain_status_diagnostics'] ?? (self::instanceKey() === 'peri')) === true;
+  }
+
   public static function labName(): string {
     $instanceKey = self::instanceKey();
 
