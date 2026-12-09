@@ -2,7 +2,7 @@
 
 The LaunchAgent runs daily at 9:00 a.m. in the Mac's local time zone while the Mac user is logged in. If the Mac is asleep at the scheduled time, launchd runs the job on wake. To change the local time before installation, edit `Hour` and `Minute` in the plist.
 
-The script pulls the gzip export for `straindatabase` from `~/backups-tigertech/current/mysql/` on TigerTech. It checks the gzip before replacing the local copy. It keeps one local copy at `~/Library/Application Support/Strain Database Backup/straindatabase-current.sql.gz` and records scheduled runs in `backup.log` in the same directory.
+The script pulls the gzip export for `straindatabase` from `~/backups-tigertech/current/mysql/` on TigerTech. It keeps the 30 most recent successful downloads. The latest is at `~/Library/Application Support/Strain Database Backup/straindatabase-current.sql.gz`, and up to 29 older copies are in the `history/` subfolder. The script checks the new gzip and saves it before deleting the oldest copy. Scheduled runs are recorded in `backup.log`.
 
 ## Set up on the destination Mac
 
@@ -31,3 +31,14 @@ The script pulls the gzip export for `straindatabase` from `~/backups-tigertech/
    launchctl kickstart "gui/$(id -u)/org.kurshanlabdatabase.backup"
    tail -f "$HOME/Library/Application Support/Strain Database Backup/backup.log"
    ```
+
+## Update an existing installation
+
+From the folder containing the new script, replace the installed copy:
+
+```sh
+install -m 700 download-straindatabase-backup.sh \
+  "$HOME/Library/Application Support/Strain Database Backup/"
+```
+
+The installed LaunchAgent picks up the new script at its next run. The next successful download archives the existing `straindatabase-current.sql.gz` as the first older copy.
