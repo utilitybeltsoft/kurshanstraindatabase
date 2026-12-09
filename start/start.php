@@ -8,7 +8,7 @@
 	<link rel="stylesheet" type="text/css" href="../css/kurshan.css"/>
 	<script src="/js/jquery.min.js"></script>
 	<script src="/js/bootstrap/js/bootstrap.min.js"></script>
-	<script src="/js/start-javascript.js"></script>
+	<script src="/js/start-javascript.js?v=<?php echo filemtime(__DIR__ . '/../js/start-javascript.js'); ?>"></script>
 
 	<style>
 		h6 {

@@ -1066,10 +1066,12 @@
 			$preparedSQLUpdate->execute($itemstoUpdate);
 			
 			$this->actualLoggingObject->appendToLog($theStrainLog);
+			return true;
 		}
 		catch(Exception $e) {
-			error_log("exception");
+			error_log("Strain status update failed: " . $e->getMessage());
 			$this->actualLoggingObject->appendToLog($e->getMessage());
+			return false;
 		}
 	}
 
