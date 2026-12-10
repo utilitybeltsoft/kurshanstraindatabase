@@ -366,14 +366,14 @@
 
 // freezer
               if ( (isset($_POST['freezerArray_htmlName'])) && $_POST['freezerArray_htmlName'][0] != "") {
-                  $theTableOutputClass->appendTableHeader($_POST['freezerArray_htmlName'][0]);
+                  $theTableOutputClass->appendTableHeader(h($_POST['freezerArray_htmlName'][0]));
                 } else {
                   $theTableOutputClass->appendTableHeader('');
                 }
 
 // nitrogen
               if ((isset($_POST['nitrogenArray_htmlName'])) && $_POST['nitrogenArray_htmlName'][0] != "") {
-                $theTableOutputClass->appendTableHeader($_POST['nitrogenArray_htmlName'][0]);
+                $theTableOutputClass->appendTableHeader(h($_POST['nitrogenArray_htmlName'][0]));
               } else {
                 $theTableOutputClass->appendTableHeader('');
               }
@@ -409,7 +409,7 @@
               if ( (isset($_POST['authorArray_htmlName'])) && ($_POST['authorArray_htmlName'][0] != "")) {
                 $theAuthor = new LoadAuthors();
                 $theAuthorArray = $theAuthor->returnSpecificRecord($_POST['authorArray_htmlName'][0]);
-                $theTableOutputClass->appendTableHeader($theAuthorArray['authorName_col']);
+                $theTableOutputClass->appendTableHeader(h($theAuthorArray['authorName_col']));
               } else {
                 $theTableOutputClass->appendTableHeader('');
               }
@@ -418,7 +418,7 @@
               if ( (isset($_POST['editorArray_htmlName'])) && ($_POST['editorArray_htmlName'][0] != "")) {
                 $theEditor = new LoadEditors();
                 $theEditorArray = $theEditor->returnSpecificRecord($_POST['editorArray_htmlName'][0]);
-                $theTableOutputClass->appendTableHeader($theEditorArray['authorName_col']);
+                $theTableOutputClass->appendTableHeader(h($theEditorArray['authorName_col']));
               } else {
                 $theTableOutputClass->appendTableHeader('');
               }
@@ -782,7 +782,7 @@
 
   		            echo "<input type='hidden' id=$theHiddenID name=\"$theSequenceFileName\" value=\"$theSequenceData\">";
                   // download button is here
-  		            echo "<button type='button' id=$theButtonID class='btn btn-outline-info btn-sm download'>download for " . $theAllele['alleleName_col']. "</button>";
+                  echo "<button type='button' id=$theButtonID class='btn btn-outline-info btn-sm download'>download for " . h($theAllele['alleleName_col']) . "</button>";
   	            }
               }
               $theTableOutputClass->appendExportedTableData($theSequenceFileName);
@@ -848,7 +848,7 @@
                 $theAuthorArray = $theAuthor->returnSpecificRecord($theStrainArray['author_fk']);
                 $data = $theAuthorArray['authorName_col'];
               }
-              $theTableOutputClass->appendTableData($data);
+              $theTableOutputClass->appendTableData(h($data));
               $thePrintOutputClass->appendToPrintData('authored by', $data);
 
               // this needs to do a lookup
@@ -858,7 +858,7 @@
                 $theEditorArray = $theEditor->returnSpecificRecord($theStrainArray['editor_fk']);
                 $data = $theEditorArray['authorName_col'];
               }
-              $theTableOutputClass->appendTableData($data);
+              $theTableOutputClass->appendTableData(h($data));
               $thePrintOutputClass->appendToPrintData('edited by', $data);
 
               // assign the http link (URL) of all the strain info to the strain name
