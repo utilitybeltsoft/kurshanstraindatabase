@@ -6,8 +6,8 @@
     <title><?php echo AppSettings::labName(); ?> Strain Database</title>
 
     <link rel="stylesheet" type="text/css" href="../css/kurshan.css"/>
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5/js/bootstrap.min.js"></script>
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap/js/bootstrap.min.js"></script>
     <script src="../js/common-functions.js"></script>
 
 
