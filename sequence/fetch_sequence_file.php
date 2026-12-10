@@ -1,4 +1,5 @@
 <?php
+require_once(__DIR__ . '/../classes/session.php');
 require_once(__DIR__ . '/sequence_file_paths.php');
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
