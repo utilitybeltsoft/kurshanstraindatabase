@@ -200,12 +200,21 @@ function fetchSequenceFileContents(filename) {
 		method: 'POST',
 		body: formData
 	})
-	.then(response => response.blob())
+	.then(response => {
+		if (response.redirected) {
+			throw new Error('Sign in again to download the sequence file.');
+		}
+		if (!response.ok) {
+			throw new Error('The sequence file could not be downloaded.');
+		}
+		return response.blob();
+	})
 	.then(blob => {
 		downloadBlob(blob, filename);
 	})
 	.catch(error => {
-		console.error('Error:', error);
+		console.error('Sequence download failed:', error);
+		alert(error.message);
 	});
 }
 
