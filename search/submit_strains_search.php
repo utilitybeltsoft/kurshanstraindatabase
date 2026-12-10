@@ -57,9 +57,16 @@
 
         //$start = microtime(true);
 
-        $theSearchResult = searchDatabaseForStrains();
+        $searchError = null;
+        try {
+          $theSearchResult = searchDatabaseForStrains();
+        } catch (InvalidArgumentException $exception) {
+          $searchError = $exception->getMessage();
+        }
 
-        if ($theSearchResult === false) {
+        if ($searchError !== null) {
+          echo '<p class="alert alert-danger" role="alert">' . h($searchError) . '</p>';
+        } elseif ($theSearchResult === false) {
           echo "You didn't specify any search parameters.";
         } else {
           require_once("../classes/classes_search_output.php");

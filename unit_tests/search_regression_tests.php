@@ -252,6 +252,28 @@ function search_test_cases(array $ids): array {
 	];
 }
 
+function search_test_frozen_dates(string $beginning, string $ending): array {
+	return search_test_run_with_post([
+		'dateFrozenBeginning_htmlName' => $beginning,
+		'dateFrozenEnding_htmlName' => $ending,
+	], static function (): array {
+		$join = new InnerJoinerForStrains();
+		$params = [];
+		$having = [];
+		new StrainsSearchForStrains($join, $params, $having);
+		return $params;
+	});
+}
+
+function search_test_assert_frozen_dates_rejected(string $beginning, string $ending): void {
+	try {
+		search_test_frozen_dates($beginning, $ending);
+	} catch (InvalidArgumentException $e) {
+		return;
+	}
+	throw new SearchTestFailure('Invalid frozen date range was accepted.');
+}
+
 $ids = search_test_fixture_ids();
 $failures = [];
 $passes = 0;
@@ -268,6 +290,12 @@ foreach (search_test_cases($ids) as $case) {
 }
 
 $shapeCases = [
+	['valid frozen dates bind the original dates', static fn() => search_test_assert(search_test_frozen_dates('2/29/2024', '03/01/2024') === ['2024-02-29', '2024-03-01'], 'Unexpected frozen date bindings.')],
+	['blank frozen dates add no filter', static fn() => search_test_assert(search_test_frozen_dates('', '') === [], 'Blank dates added a filter.')],
+	['malformed frozen date is rejected', static fn() => search_test_assert_frozen_dates_rejected('not a date', '12/09/2026')],
+	['nonexistent frozen date is rejected', static fn() => search_test_assert_frozen_dates_rejected('02/31/2026', '12/09/2026')],
+	['incomplete frozen date range is rejected', static fn() => search_test_assert_frozen_dates_rejected('12/09/2026', '')],
+	['reversed frozen date range is rejected', static fn() => search_test_assert_frozen_dates_rejected('12/10/2026', '12/09/2026')],
 	['balancers OR clause shape', static fn() => search_test_assert_or_clause('balancers OR clause shape', search_test_balancer_clause($ids['balancers'], true))],
 	['balancers AND clause shape', static fn() => search_test_assert_and_clause('balancers AND clause shape', search_test_balancer_clause($ids['balancers'], false), count($ids['balancers']))],
 	['antibiotics OR clause shape', static fn() => search_test_assert_or_clause('antibiotics OR clause shape', search_test_antibiotic_clause($ids['antibiotics'], true))],

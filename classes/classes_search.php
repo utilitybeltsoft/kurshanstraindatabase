@@ -434,21 +434,22 @@
       	array_push($theBuddingQueryArray_param, $_POST['nitrogenArray_htmlName'][0]);
       }
 
-      if (isset($_POST['dateFrozenBeginning_htmlName'])) {
-					if (($_POST['dateFrozenBeginning_htmlName'] != "") && ($_POST['dateFrozenEnding_htmlName'] != "") ) {
-	        array_push($theWhereClauseArray, 'dateFrozen_col BETWEEN ? and ?');
-					// this will cause the query array to have one more item than the where clause array
-					$beginningDate = DateTime::createFromFormat("m/d/Y", $_POST['dateFrozenBeginning_htmlName']);
-					$beginningDateTimeStamp = $beginningDate->getTimestamp();
-					$beginningMySQLDate = date("Y-m-d",$beginningDateTimeStamp);
-
-					$endingDate = DateTime::createFromFormat("m/d/Y", $_POST['dateFrozenEnding_htmlName']);
-					$endingDateTimeStamp = $endingDate->getTimestamp();
-					$endingMySQLDate = date("Y-m-d",$endingDateTimeStamp);
-
-	    		array_push($theBuddingQueryArray_param, $beginningMySQLDate);
-	    		array_push($theBuddingQueryArray_param, $endingMySQLDate);
-	      }
+			$beginningDate = $_POST['dateFrozenBeginning_htmlName'] ?? '';
+			$endingDate = $_POST['dateFrozenEnding_htmlName'] ?? '';
+			if ($beginningDate !== '' || $endingDate !== '') {
+				$dates = [];
+				foreach ([$beginningDate, $endingDate] as $value) {
+					if (!is_string($value) || !preg_match('~^([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})$~D', trim($value), $parts)
+						|| !checkdate((int)$parts[1], (int)$parts[2], (int)$parts[3])) {
+						throw new InvalidArgumentException('Enter both frozen dates in MM/DD/YYYY format.');
+					}
+					$dates[] = sprintf('%04d-%02d-%02d', $parts[3], $parts[1], $parts[2]);
+				}
+				if ($dates[0] > $dates[1]) {
+					throw new InvalidArgumentException('The first frozen date must be on or before the last.');
+				}
+				$theWhereClauseArray[] = 'dateFrozen_col BETWEEN ? and ?';
+				array_push($theBuddingQueryArray_param, ...$dates);
 			}
 
 			if (isset($theWhereClauseArray)) {
