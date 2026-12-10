@@ -39,12 +39,13 @@ if (isset($_POST['balancersArray_htmlName'])) {
         <?php
           $isBalancerBeingEdited = false;
           if (isset($_POST['balancersArray_htmlName'])) {
+            require_once(__DIR__ . '/../classes/classes_load_elements.php');
             $isBalancerBeingEdited = true;
             $selectedElement = $_POST['balancersArray_htmlName'];
             $balancerElementObjectToEdit = new LoadBalancer();
             $balancerElementArrayToEdit = $balancerElementObjectToEdit->returnSpecificRecord($selectedElement[0]);
 
-            $balancerName = htmlspecialchars($balancerElementArrayToEdit['balancerName_col'],ENT_QUOTES);
+            $balancerName = h($balancerElementArrayToEdit['balancerName_col']);
 
             echo "<p class='lead'>Edit Balancer $balancerName</p>";
           } else {
@@ -150,7 +151,7 @@ if (isset($_POST['balancersArray_htmlName'])) {
                 echo "<input type='hidden' name='orginalChromosome2_htmlName' value=\"$theOldChromosome2\">";
 
                 echo "<input type='hidden' name='originalComment_htmlName' value=\"$theOldComment\">";
-                echo "<input type='hidden' name='originalBalancerName_htmlName' value=$balancerName>";
+                echo "<input type='hidden' name='originalBalancerName_htmlName' value=\"$balancerName\">";
 
                 echo "<input type='hidden' name='originalBalancerElementID_htmlName' value=$selectedElement[0]>";
               }
