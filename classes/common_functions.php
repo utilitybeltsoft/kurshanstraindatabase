@@ -1,5 +1,4 @@
-
-    <?php
+<?php
 
       require_once(__DIR__ . '/classes_app_settings.php');
 
@@ -86,6 +85,3 @@
         $theTempTransGene->getNextName($theGeneCurrentCount,$theNextName);
         echo "<input type='hidden' id=$locationField_param name='hidden-label' value=$theNextName>";
       }
-    ?>
-  </body>
-</html>
