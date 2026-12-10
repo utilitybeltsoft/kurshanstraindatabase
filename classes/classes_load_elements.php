@@ -2,6 +2,7 @@
 
 	require_once('classes_database.php');
 	require_once('common_functions.php');
+	require_once(__DIR__ . '/html.php');
 	require_once('../classes/classes_gene_elements.php');
 
 	class LoadGeneticElement extends Peri_Database {
@@ -676,7 +677,7 @@
 		    $theArray = $this->returnAll();
 			echo "<option value=''>$this->placeholder_prop</option>";
 			foreach($theArray as $row) {
-					$name = $row[$this->elementNameColumn_prop];
+					$name = h($row[$this->elementNameColumn_prop]);
 					$id = $row[$this->elementIDColumn_prop];
 
 					$theAlleleObject = new LoadAllele();
@@ -688,7 +689,7 @@
 				
 					// BUGfixed 2023_12_12 some alleles don’t have genes assigned
 					if ($geneElementArrayToEdit != null) {
-						$geneToAdd = $geneElementArrayToEdit['geneName_col'];
+						$geneToAdd = h($geneElementArrayToEdit['geneName_col']);
 					} else {
 						$geneToAdd = "no gene assigned";
 					}
@@ -734,7 +735,7 @@
 
 				// BUGFixed 2025-03-13 missing this code
 				if ($geneElementArrayToEdit != null) {
-					$geneToAdd = $geneElementArrayToEdit['geneName_col'];
+					$geneToAdd = h($geneElementArrayToEdit['geneName_col']);
 				} else {
 					$geneToAdd = "no gene assigned";
 				}

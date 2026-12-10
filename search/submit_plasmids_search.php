@@ -196,7 +196,7 @@
               if ( (isset($_POST['authorArray_htmlName'])) && ($_POST['authorArray_htmlName'][0] != "")) {
                 $theAuthor = new LoadAuthors();
                 $theAuthorArray = $theAuthor->returnSpecificRecord($_POST['authorArray_htmlName'][0]);
-                echo "<th>" . $theAuthorArray['authorName_col'] . "</th>";
+                $theTableOutputClass->appendTableHeader(h($theAuthorArray['authorName_col']));
               } else {
                 $theTableOutputClass->appendTableHeader('');
               }
@@ -204,7 +204,7 @@
               if ( (isset($_POST['editorArray_htmlName'])) && ($_POST['editorArray_htmlName'][0] != "")) {
                 $theEditor = new LoadEditors();
                 $theEditorArray = $theEditor->returnSpecificRecord($_POST['editorArray_htmlName'][0]);
-                $theTableOutputClass->appendTableHeader($theEditorArray['authorName_col']);
+                $theTableOutputClass->appendTableHeader(h($theEditorArray['authorName_col']));
               } else {
                 $theTableOutputClass->appendTableHeader('');
               }
@@ -314,7 +314,7 @@
                 $theAuthorArray = $theAuthor->returnSpecificRecord($thePlasmidArray['author_fk']);
                 $data = $theAuthorArray['authorName_col'];
               }
-              $theTableOutputClass->appendTableData($data);
+              $theTableOutputClass->appendTableData(h($data));
 
               $data = "";
               // this needs to do a lookup
@@ -323,7 +323,7 @@
                 $theEditorArray = $theEditor->returnSpecificRecord($thePlasmidArray['editor_fk']);
                 $data = $theEditorArray['authorName_col'];
               }
-              $theTableOutputClass->appendTableData($data);
+              $theTableOutputClass->appendTableData(h($data));
 
             $theTableOutputClass->appendTableRow();
           }
