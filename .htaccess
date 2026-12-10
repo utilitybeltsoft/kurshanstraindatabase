@@ -1,8 +1,0 @@
-# Block developer notes and generated data that may be copied with the site.
-<FilesMatch "(?i)(\.(sql|tsv)$|\.php[. ].+$)">
-    Require all denied
-</FilesMatch>
-
-<FilesMatch "(?i)^(search result code balancers|switching chromosome code|exclude-genes\.not used|allele sequence\.rtf|search and\.rtf|search order\.xlsx|search plasmid code|add a new field under frozen and survived|for friday)$">
-    Require all denied
-</FilesMatch>
