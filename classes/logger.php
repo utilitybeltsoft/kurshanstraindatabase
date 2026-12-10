@@ -167,7 +167,7 @@ class Logger {
     ];
   }
 
-  public function returnLog () {
+  public function returnLog(): string {
     $theFileName = $this->returnLogFileName();
     if ($theFileName === false) {
       return "";
@@ -178,27 +178,39 @@ class Logger {
       return "";
     }
 
-    $theFileArray = file($theLogPath, FILE_IGNORE_NEW_LINES);
-    if ($theFileArray !== false) {
-      // the last entries are the first ones done, so we need to reverse the array
-      $theFileArrayReversed = array_reverse($theFileArray);
-      $theLogString = "";
-      $theCounter = 1;
-      // the counter contains the count for each line and we prepend spaces to accommodate for up to 3 digits worth of space
-      // to line up the entries
-      // that is, up to 999 entries per session
-      foreach ($theFileArrayReversed as $theLine) {
-        if ($theCounter < 100) {
-          $theCounter = "  " . $theCounter;
-          if ($theCounter < 10) {
-            $theCounter = "  " . $theCounter;
-          }
-        }
-        $theLogString = $theLogString . $theCounter . " " . $theLine . "\n";
-        $theCounter++;
-      }
-      return $theLogString;
+    $readWarning = '';
+    set_error_handler(static function (int $severity, string $message) use (&$readWarning): bool {
+      $readWarning = $message;
+      return true;
+    }, E_WARNING);
+    try {
+      $theFileArray = file($theLogPath, FILE_IGNORE_NEW_LINES);
+    } finally {
+      restore_error_handler();
     }
+    if ($theFileArray === false) {
+      $this->rememberLoggingError($readWarning ?: 'Unable to read the activity log.');
+      return '';
+    }
+
+    // the last entries are the first ones done, so we need to reverse the array
+    $theFileArrayReversed = array_reverse($theFileArray);
+    $theLogString = "";
+    $theCounter = 1;
+    // the counter contains the count for each line and we prepend spaces to accommodate for up to 3 digits worth of space
+    // to line up the entries
+    // that is, up to 999 entries per session
+    foreach ($theFileArrayReversed as $theLine) {
+      if ($theCounter < 100) {
+        $theCounter = "  " . $theCounter;
+        if ($theCounter < 10) {
+          $theCounter = "  " . $theCounter;
+        }
+      }
+      $theLogString = $theLogString . $theCounter . " " . $theLine . "\n";
+      $theCounter++;
+    }
+    return $theLogString;
   }
 }
 ?>
