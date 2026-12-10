@@ -200,6 +200,22 @@ function search_test_cases(array $ids): array {
 			'callback' => static fn() => searchDatabaseForStrains(),
 		],
 		[
+			'name' => 'plasmid name plus comment path executes',
+			'post' => [
+				'plasmidArray_htmlName' => ['1'],
+				'comment_htmlName' => 'marker',
+			],
+			'callback' => 'searchDatabaseForPlasmids',
+		],
+		[
+			'name' => 'plasmid cDNA plus comment path executes',
+			'post' => [
+				'cDNA_htmlName' => 'marker',
+				'comment_htmlName' => 'marker',
+			],
+			'callback' => 'searchDatabaseForPlasmids',
+		],
+		[
 			'name' => 'plasmid antibiotics path executes',
 			'post' => [
 				'plasmidArray_htmlName' => [''],

@@ -483,7 +483,7 @@
 			// this is an array of max one item
 
 			// plasmid name
-			if ($_POST['plasmidArray_htmlName'][0] != "") {
+			if (($_POST['plasmidArray_htmlName'][0] ?? '') !== '') {
 				// we used to search for name, but now we are searching for id because we are using a select structure
 				array_push($theWhereClauseArray, 'plasmid_table.plasmid_id = ?');
       	array_push($theBuddingQueryArray_param, $_POST['plasmidArray_htmlName'][0]);
@@ -1444,8 +1444,8 @@
 
 			$searchState = 'searchForNothing';
 			//$theSelectString not empty means there is a comments search
-			// $thePrimaryJoinClause not empty means there is a search for something else
-			if ( ($theSelectString != "") && ($thePrimaryJoinClause != "") ) {
+			// A primary filter can apply without requiring a join.
+			if ( ($theSelectString != "") && ($thePrimaryWhereClause != "") ) {
 				$searchState = 'searchForEverything';
 			} else if ($theSelectString != "") {
 				$searchState = 'searchForCommentsOnly';
