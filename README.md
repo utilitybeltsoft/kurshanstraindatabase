@@ -1,6 +1,6 @@
 All runnable pages of php files must begin with<?php include_once('../classes/session.php');?>to load the session cookies.
 
-New users should start with/start/registration_landing.php. This page is an on-campus page-restricted page. It allows users to sign up. After signing up, users are automatically redirected to the login_landing.php page by the page register.php.The registration landing's page name should also be altered to prevent malicious logins once everyone in the lab has been registered. It can be renamed back if someone else joins the lab. (There is no facility yet if someone leaves the lab, but the hash could be altered to something other than what's there and that will throw off malicious login attempts.
+On the Peri instance, new users can open `/start/registration_landing.php` from the lab IPv4 range `47.19.177.128/25`. The Peri registration form and its submit handler both check the client address reported by the web server. Successful registrations redirect to the login page. Elisa users sign in through Okta, which creates an account on the first authorized sign-in. Local registration is available only on Peri.
 
 login_landing.php is directed by login.php to the start/start.php page where all the action is.
 

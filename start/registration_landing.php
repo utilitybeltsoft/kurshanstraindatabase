@@ -1,4 +1,6 @@
 <?php
+	require_once(__DIR__ . '/../classes/registration_access.php');
+	requireLocalRegistrationAccess();
 	require_once(__DIR__ . '/../classes/classes_app_settings.php');
 	require_once(__DIR__ . '/../classes/csrf.php');
 	csrfEnsureSession();
