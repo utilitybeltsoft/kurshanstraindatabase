@@ -126,7 +126,7 @@ class User extends Peri_Database {
     }
   }
 
-  public function IsValidUser() {
+  public function IsValidUser(?string $password = null): bool {
     $theUserIsValid = false;
 
     try {
@@ -136,7 +136,7 @@ class User extends Peri_Database {
       $existingElement = $preparedSQLQuery->fetch();
 
       if (($existingElement !== false) && $existingElement['isActive_col'] && ($existingElement['authProvider_col'] === "local") && ($existingElement['hashedPassword_col'] !== NULL)) {
-        $theUserIsValid = password_verify($this->actualInternalCode_prop, $existingElement['hashedPassword_col']);
+        $theUserIsValid = password_verify($password ?? $this->actualInternalCode_prop, $existingElement['hashedPassword_col']);
       }
       return $theUserIsValid;
     }

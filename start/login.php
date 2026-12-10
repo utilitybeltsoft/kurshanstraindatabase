@@ -17,17 +17,40 @@
 		exit();
 	}
 
-	$userName = trim($_POST['username'] ?? '');
+	$username = $_POST['username'] ?? '';
 	$password = $_POST['password'] ?? '';
-
-	error_log("in login.php, user is $userName");
-
-	$userObject = new User($userName, "", $password, "local");
-	if ($userObject->IsValidUser()) {
-		$userObject->setupSession();
-	}
-	else {
-		$result = header("location: ../start/login_landing.php?login=failed");
+	if (!is_string($username) || !is_string($password) || trim($username) === '') {
+		header('Location: ../start/login_landing.php?login=failed');
 		exit();
 	}
-?>
+	$username = trim($username);
+
+	require_once(__DIR__ . '/../classes/login_rate_limiter.php');
+
+	try {
+		$user = new User($username, '', '', 'local');
+		$result = (new LoginRateLimiter())->attempt(
+			$username,
+			$_SERVER['REMOTE_ADDR'] ?? '',
+			static fn(): bool => $user->IsValidUser($password)
+		);
+	} catch (Throwable $exception) {
+		error_log('Peri login failed: ' . $exception->getMessage());
+		header('Cache-Control: no-store');
+		http_response_code(503);
+		exit('Sign-in is temporarily unavailable. Please try again later.');
+	}
+
+	if ($result['retryAfter'] > 0) {
+		header('Cache-Control: no-store');
+		header('Retry-After: ' . $result['retryAfter']);
+		http_response_code(429);
+		exit('Too many sign-in attempts. Please wait before trying again.');
+	}
+
+	if ($result['authenticated']) {
+		$user->setupSession();
+	}
+
+	header('Location: ../start/login_landing.php?login=failed');
+	exit();
