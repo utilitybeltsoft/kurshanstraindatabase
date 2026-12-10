@@ -1078,25 +1078,6 @@
 		}
 	}
 
-	public function updateDates($existingGeneElementID_param) {
-		try {
-			
-		    $preparedSQLUpdate = $this->sqlPrepare("UPDATE $this->tableName_prop SET $this->columnDateHandedOff_prop = ?,  $this->columnDateSurvived_prop = ?, $this->columnDateMoved_prop = ? WHERE strain_id = ?");
-		
-			$itemstoUpdate = array($this->actualDateHandedOff_prop,$this->actualDateSurvived_prop, $this->actualDateMoved_prop,$existingGeneElementID_param);
-
-			$preparedSQLUpdate->execute($itemstoUpdate);
-
-			$theStrainLog = "updated strain " . $this->actualElementName_prop . " with date " . $this->actualDateHandedOff_prop;
-			
-			$this->actualLoggingObject->appendToLog($theStrainLog);
-		}
-		catch(Exception $e) {
-			error_log("exception " . $e);
-			$this->actualLoggingObject->appendToLog($e->getMessage());
-		}
-	}
-
 	}
 
 	class Plasmid extends Gene {
