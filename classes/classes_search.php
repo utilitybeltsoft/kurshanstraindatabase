@@ -777,14 +777,15 @@
 
 	class CommentsSearch extends GeneElementSearch {
 
+		protected static function commentText(): string {
+			$comment = $_POST['comment_htmlName'] ?? '';
+			return is_string($comment) ? (preg_replace('/^\s+|\s+$/u', '', $comment) ?? '') : '';
+		}
+
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
-
-			if ((isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "")) {
-
-				// we are taking the words of the comment and turning into a an itemized array from
-				$this->arrayToBuildFrom_prop = explode(" ",$_POST['comment_htmlName']);
-
-				// buildtheWHEREclause is overriden, so it just does an "OR search and it appends the likes"
+			$comment = self::commentText();
+			if ($comment !== '') {
+				$this->arrayToBuildFrom_prop = preg_split('/\s+/u', $comment, -1, PREG_SPLIT_NO_EMPTY);
 				parent::__construct($joinObject_param, $theBuddingQueryArray_param, $theHavingCountArray);
 			}
 		}
@@ -839,7 +840,7 @@
 	class StrainCommentsSearchForStrains extends CommentsSearch {
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
 
-			if ((isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "")) {
+			if (self::commentText() !== '') {
 				$this->searchParameter_prop = 'REGEXP_LIKE(truestrain_table.comments_col, ?)';
 
 				// buildtheWHEREclause is overriden, so it just does an "OR search and it appends the likes"
@@ -852,7 +853,7 @@
 	class PlasmidCommentsSearchForPlasmid extends CommentsSearch {
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
 
-			if ((isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "")) {
+			if (self::commentText() !== '') {
 				$this->searchParameter_prop = 'REGEXP_LIKE(comments_col, ?)';
 
 				// buildtheWHEREclause is overriden, so it just does an "OR search and it appends the likes"
@@ -865,7 +866,7 @@
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
 
 			//if (isset($_POST['parent_chkbox_htmlName'])) { // why do we check this?
-			if ( (isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "") && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
+			if ( self::commentText() !== '' && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
 				$this->searchParameter_prop = 'REGEXP_LIKE(gene_table.comments_col, ?)';
 
 				$joinObject_param->addToJoinString('allele_top');
@@ -882,7 +883,7 @@
 	class AlleleCommentsSearchForStrains extends CommentsSearch {
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
 
-			if ((isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "") && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
+			if (self::commentText() !== '' && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
 				$this->searchParameter_prop = 'REGEXP_LIKE(allele_table.comments_col, ?)';
 
 				$joinObject_param->addToJoinString('allele_top');
@@ -897,7 +898,7 @@
 	class TransgeneCommentsSearchForStrainsForStrains extends CommentsSearch {
 		public function __construct(&$joinObject_param, &$theBuddingQueryArray_param, &$theHavingCountArray) {
 
-			if ((isset($_POST['comment_htmlName'])) && ($_POST['comment_htmlName'] != "") && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
+			if (self::commentText() !== '' && (!(isset($_POST['strainsOnly_chkbox_htmlName'])))) {
 				$this->searchParameter_prop = 'REGEXP_LIKE(transgene_table.comments_col, ?)';
 
 				$joinObject_param->addToJoinString('transgene_top');
@@ -1036,10 +1037,6 @@
 
 			$theCommentSearchObject = new StrainCommentsSearchForStrains($leftJoinObject, $theBuddingQueryArray, $theHavingCountArray);
 
-			if (isset($_POST['commentsANDeverythingelse_chkbox_htmlName'])) {
-				$theCommentWhereClause = $theCommentWhereClause . "(";
-			}
-
 			$theCommentWhereClause = $theCommentSearchObject->concatElementWhereClauseToMasterWhereClause($theCommentWhereClause);
 
 			if (!isset($_POST['strainsOnly_chkbox_htmlName'])) {
@@ -1061,14 +1058,11 @@
 
 			$theCommentJoinClause = $leftJoinObject->getJoinString();
 
-			// if $theCommentJoinClause has something in it, set up a dedicated search for it.
-			// This comment may be a part of a gene, allele, or transgene that is associated with some strains
-			if ($theCommentJoinClause != "") {
-				$theSelectString = $theSelectString . "SELECT DISTINCT truestrain_table.strain_id, truestrain_table.strainName_col FROM strain_table as truestrain_table " . $theCommentJoinClause . " WHERE " . $theCommentWhereClause;
-			} else {
-				if (isset($_POST['strainsOnly_chkbox_htmlName'])) {
-					$theSelectString = $theSelectString . "SELECT DISTINCT truestrain_table.strain_id, truestrain_table.strainName_col FROM strain_table as truestrain_table " . " WHERE " . $theCommentWhereClause;
+			if ($theCommentWhereClause !== '') {
+				if (isset($_POST['commentsANDeverythingelse_chkbox_htmlName'])) {
+					$theCommentWhereClause = '(' . $theCommentWhereClause;
 				}
+				$theSelectString = "SELECT DISTINCT truestrain_table.strain_id, truestrain_table.strainName_col FROM strain_table as truestrain_table " . $theCommentJoinClause . " WHERE " . $theCommentWhereClause;
 			}
 
 			/*if (isset($_POST['commentsANDeverythingelse_chkbox_htmlName'])) {

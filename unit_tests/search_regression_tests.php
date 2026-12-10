@@ -200,6 +200,16 @@ function search_test_cases(array $ids): array {
 			'callback' => static fn() => searchDatabaseForStrains(),
 		],
 		[
+			'name' => 'blank strain comment with AND and strain-only flags still applies the other filters',
+			'post' => [
+				'comment_htmlName' => " \t ",
+				'commentsANDeverythingelse_chkbox_htmlName' => 'on',
+				'strainsOnly_chkbox_htmlName' => 'on',
+				'genesArray_htmlName' => [$ids['genes'][0]],
+			],
+			'callback' => 'searchDatabaseForStrains',
+		],
+		[
 			'name' => 'plasmid name plus comment path executes',
 			'post' => [
 				'plasmidArray_htmlName' => ['1'],
@@ -274,6 +284,20 @@ function search_test_assert_frozen_dates_rejected(string $beginning, string $end
 	throw new SearchTestFailure('Invalid frozen date range was accepted.');
 }
 
+function search_test_comment_bindings(string $comment, bool $phrase = false): array {
+	$post = ['comment_htmlName' => $comment];
+	if ($phrase) {
+		$post['commentsPhraseSearch_chkbox_htmlName'] = 'on';
+	}
+	return search_test_run_with_post($post, static function (): array {
+		$join = null;
+		$params = [];
+		$having = [];
+		new PlasmidCommentsSearchForPlasmid($join, $params, $having);
+		return $params;
+	});
+}
+
 $ids = search_test_fixture_ids();
 $failures = [];
 $passes = 0;
@@ -290,6 +314,9 @@ foreach (search_test_cases($ids) as $case) {
 }
 
 $shapeCases = [
+	['comment word search discards empty terms', static fn() => search_test_assert(search_test_comment_bindings(" marker  \t GFP \n") === ['\\bmarker\\b', '\\bGFP\\b'], 'Unexpected comment terms.')],
+	['blank comment adds no search terms', static fn() => search_test_assert(search_test_comment_bindings(" \t\n") === [], 'Blank comment added a term.')],
+	['comment phrase search keeps one phrase', static fn() => search_test_assert(search_test_comment_bindings(' marker GFP ', true) === ['\\bmarker GFP\\b'], 'Unexpected comment phrase.')],
 	['valid frozen dates bind the original dates', static fn() => search_test_assert(search_test_frozen_dates('2/29/2024', '03/01/2024') === ['2024-02-29', '2024-03-01'], 'Unexpected frozen date bindings.')],
 	['blank frozen dates add no filter', static fn() => search_test_assert(search_test_frozen_dates('', '') === [], 'Blank dates added a filter.')],
 	['malformed frozen date is rejected', static fn() => search_test_assert_frozen_dates_rejected('not a date', '12/09/2026')],
