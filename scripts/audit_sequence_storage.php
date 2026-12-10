@@ -1,6 +1,11 @@
 #!/usr/bin/env php
 <?php
 
+if (PHP_SAPI !== 'cli') {
+  http_response_code(403);
+  exit();
+}
+
 $sequenceDirectory = '/var/www/localhost/htdocs/straindatabase/sequence_files';
 $outputDirectory = getcwd();
 $databaseHost = 'localhost';
