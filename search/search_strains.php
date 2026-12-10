@@ -4,6 +4,7 @@
   <head>
     <title><?php echo AppSettings::labName(); ?> Strain Database</title>
    	<meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="stylesheet" type="text/css" href="../css/kurshan.css"/>
     <script src="/js/jquery.min.js"></script>
@@ -13,23 +14,21 @@
     <script src="/js/bootstrap-datepicker.min.js"></script>
     <script src="/js/search-javascript.js"></script>
 
-  	<style>
-  	  body {
-  	    font-family: "Open Sans";
-        font-size: 12px;
-  	  }
-      .form-control {
-        font-size: 12px;
+    <style>
+      .search-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem .5rem;
+        margin-bottom: .25rem;
+        font-size: .875rem;
       }
 
-      input[type=checkbox] {
-        margin-right:3px;
+      .search-options label {
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
       }
-
-      h5 {
-        text-indent: -1em;
-      }
-  	</style>
+    </style>
 
     <script>
       var strainNameBtnState = "empty";
@@ -211,12 +210,11 @@
         <h2><?php echo AppSettings::labName(); ?> Strain Database</h2>
         <p class="lead">Search Strains</p>
       </div>
-      <form class="form-horizontal" action="submit_strains_search.php" method="post">
+      <form action="submit_strains_search.php" method="post">
 
         <div class='row'>
           <div class="col-md-3 mb-3">
 <!-- strains -->
-            <label class="input-group-addon hidden" style="padding-bottom:-5px"><input type="checkbox" class="hidden"></label>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theTrueStrainListing = new LoadTrueStrains();
@@ -226,11 +224,13 @@
           </div>
         </div>
 
-        <div class='row'>
+        <div class="row align-items-end">
 <!-- alleles and genes -->
           <div class="col-md-3 mb-3">
-            <label class="input-group-addon"><input type="checkbox" id='alleleName_chkboxID' checked name="alleleName_chkbox_htmlName">OR search</label>
-            <label class="input-group-addon px-2" ><input type="checkbox" id='alleleRestrict_chkboxID' name="alleleRestrict_chkboxID_chkbox_htmlName">just these alleles?</label>
+            <div class="search-options">
+              <label><input type="checkbox" id='alleleName_chkboxID' checked name="alleleName_chkbox_htmlName">OR search</label>
+              <label><input type="checkbox" id='alleleRestrict_chkboxID' name="alleleRestrict_chkboxID_chkbox_htmlName">just these alleles?</label>
+            </div>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theAlleleListing = new LoadAllele();
@@ -240,7 +240,9 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <label class="input-group-addon" ><input type="checkbox" id='geneName_chkboxID' checked name="geneName_chkbox_htmlName" >OR search</label>
+            <div class="search-options">
+              <label><input type="checkbox" id='geneName_chkboxID' checked name="geneName_chkbox_htmlName" >OR search</label>
+            </div>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theGeneListing = new LoadGene();
@@ -250,7 +252,9 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <label class="input-group-addon" ><input type="checkbox" id='balancerName_chkboxID' checked name="balancerName_chkbox_htmlName" >OR search</label>
+            <div class="search-options">
+              <label><input type="checkbox" id='balancerName_chkboxID' checked name="balancerName_chkbox_htmlName" >OR search</label>
+            </div>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theBalancerListing = new LoadBalancer();
@@ -262,10 +266,12 @@
         </div>
 
         <!-- everything transgene -->
-        <div class='row'>
+        <div class="row align-items-end">
           <div class="col-md-3 mb-3">
-            <label class="input-group-addon" ><input type="checkbox" id='transgeneName_chkboxID' checked name="transgeneName_chkbox_htmlName">OR search</label>
-            <label class="input-group-addon px-2" ><input type="checkbox" id='transgeneRestrict_chkboxID' name="transgeneRestrict_chkboxID_chkbox_htmlName">just these transgenes?</label>
+            <div class="search-options">
+              <label><input type="checkbox" id='transgeneName_chkboxID' checked name="transgeneName_chkbox_htmlName">OR search</label>
+              <label><input type="checkbox" id='transgeneRestrict_chkboxID' name="transgeneRestrict_chkboxID_chkbox_htmlName">just these transgenes?</label>
+            </div>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theTransGeneListing = new LoadTransGene();
@@ -275,7 +281,7 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <label for="select-coinjection_markers" class="hidden">load coinjection marker</label>
+            <label for="select-coinjection_markers" class="visually-hidden">Coinjection marker</label>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theCoInjectionMarkerListing = new LoadCoInjectionMarker();
@@ -285,7 +291,6 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <!-- <label class="input-group-addon"><input type="checkbox" id='transGenePlasmidsName_chkboxID' checked name="transGenePlasmids_chkbox_htmlName" >OR search</label> -->
             <?php
               require_once("../classes/classes_load_elements.php");
               $thePlasmidListing = new LoadPlasmid();
@@ -295,11 +300,10 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <label for="chromosomeOnTransGenesID" class="hidden">chromosome on transgenes</label>
-            <!-- <input type='text' id='chromosomeOnTransGenesID' class='form-control' placeholder='chromosome for transgenes' name='chromosomeTransGenes_htmlName'> -->
+            <label for="chromosomeOnTransGenesID" class="visually-hidden">Chromosome on transgenes</label>
             <?php
-              echo "<select id='chromosomeOnTransGenesID' class='form-control' name='chromosomeTransGenes_htmlName' placeholder='transgene-associated chromosome...'>";
-              echo "<option value=''>transgene-associated chromosome...</option>";
+              echo "<select id='chromosomeOnTransGenesID' class='form-select' name='chromosomeTransGenes_htmlName'>";
+              echo "<option value=''>Transgene chromosome…</option>";
               $theChromosomeArray = array("I", "II", "III", "IV", "V", "X");
               foreach ($theChromosomeArray as $theChromosome) {
                 echo "<option value=$theChromosome>$theChromosome</option>";
@@ -311,16 +315,20 @@
         </div>
 
 <!-- comments/parent strains -->
-        <div class='row'>
+        <div class="row align-items-end">
           <div class="col-md-6 mb-3">
-            <label class="input-group-addon" style="padding-right: 5px; padding-bottom: 0;"><input type="checkbox" name="strainsOnly_chkbox_htmlName">limit comments search to strain comments</label>
-            <label class="input-group-addon" style="padding-right: 5px; padding-bottom: 0;"><input type="checkbox" name="commentsPhraseSearch_chkbox_htmlName">search as a phrase</label>
-            <label class="input-group-addon" style="padding-right: 5px; padding-bottom: 0;"><input type="checkbox" name="commentsANDeverythingelse_chkbox_htmlName">AND with the others</label>
-            <textarea id="commentID" class="form-control rounded-0" rows="2" name="comment_htmlName" title="strainSpecificComments" placeholder="comments" style="width:100%"></textarea>
+            <div class="search-options">
+              <label><input type="checkbox" name="strainsOnly_chkbox_htmlName">limit comments search to strain comments</label>
+              <label><input type="checkbox" name="commentsPhraseSearch_chkbox_htmlName">search as a phrase</label>
+              <label><input type="checkbox" name="commentsANDeverythingelse_chkbox_htmlName">AND with the others</label>
+            </div>
+            <textarea id="commentID" class="form-control" rows="2" name="comment_htmlName" title="strainSpecificComments" placeholder="Comments" aria-label="Comments"></textarea>
           </div>
 
           <div class="col-md-3 mb-3">
-            <label for="select-parentStrains" class="input-group-addon" style="padding-bottom:-5px"><input type="checkbox" id='parentStrainName_chkboxID' checked name="parent_chkbox_htmlName">OR search</label>
+            <div class="search-options">
+              <label><input type="checkbox" id='parentStrainName_chkboxID' checked name="parent_chkbox_htmlName">OR search</label>
+            </div>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theParentStrainListing = new LoadParentStrains();
@@ -359,21 +367,19 @@
           </div>
         </div>
 
-        <div class='row'>
+        <div class="row align-items-end">
 <!-- freezer stuff -->
           <div class="col-md-3 mb-3">
-            <label for="dateFrozenID" >dates frozen</label>
+            <label for="dateFrozenID" class="form-label small mb-1">Dates frozen</label>
             <div class="input-group input-daterange">
-              <input type="text" id=dateFrozenID name='dateFrozenBeginning_htmlName' class="form-control">
-              <div class="input-group-addon" style="padding-top:5px;padding-left:3px;padding-right:3px">
-                to
-              </div>
-              <input type="text" class="form-control" name='dateFrozenEnding_htmlName'>
+              <input type="text" id="dateFrozenID" name="dateFrozenBeginning_htmlName" class="form-control" aria-label="Dates frozen from">
+              <span class="input-group-text">to</span>
+              <input type="text" class="form-control" name="dateFrozenEnding_htmlName" aria-label="Dates frozen to">
             </div>
           </div>
 
           <div class="col-md-3 mb-3">
-            <label for="select-freezer" class="hidden">freezer</label>
+            <label for="select-freezer" class="visually-hidden">Freezer</label>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theFreezerListing = new LoadFreezer();
@@ -383,7 +389,7 @@
           </div>
 
           <div class="col-md-3 mb-3">
-            <label for="select-nitrogen" class="hidden">nitrogen</label>
+            <label for="select-nitrogen" class="visually-hidden">Nitrogen</label>
             <?php
               require_once("../classes/classes_load_elements.php");
               $theNitrogenListing = new LoadNitrogen();
@@ -394,18 +400,18 @@
 
         </div>
 
-      <div class="row">
-        <div class="col-md-7 mb-3">
+        <div class="row justify-content-end align-items-end">
+          <div class="col-6 col-md-2 mb-3">
+            <button type="button" id="cancel" class="btn btn-outline-secondary w-100">Cancel</button>
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <div class="search-options">
+              <label><input type="checkbox" id="all-strains" name="allStrains_chkbox_htmlName">return all strains</label>
+            </div>
+            <input type="submit" name="submit_htmlName" id="submit_btn_id" class="btn btn-primary w-100" value="Perform Search">
+          </div>
         </div>
-        <div class="col-md-2 mb-3">
-          <label class="input-group-addon hidden" style="padding-bottom:-5px"><input type="checkbox" class="hidden"></label>
-          <button type="button" id="cancel" class="form-control"  >Cancel</button>
-        </div>
-				<div class="col-md-3 mb-3">
-          <label class="input-group-addon" style="padding-bottom:-5px"><input type="checkbox" id='all-strains' name="allStrains_chkbox_htmlName">return all strains</label>
-          <input type="submit" name='submit_htmlName' id='submit_btn_id' class="btn btn-primary btn-block" value="Perform Search" alt="Perform Search"/>
-				</div>
-			</div>
+      </form>
     </div>
 
     <script>
