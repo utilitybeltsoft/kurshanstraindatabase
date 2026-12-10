@@ -121,7 +121,7 @@ class User extends Peri_Database {
       if (Peri_Database::$pdo_prop->inTransaction()) {
         $this->rollback();
       }
-      echo $e->getMessage();
+      error_log('Unable to create user account: ' . $e->getMessage());
       return false;
     }
   }
@@ -141,7 +141,7 @@ class User extends Peri_Database {
       return $theUserIsValid;
     }
     catch(Exception $e) {
-      echo $e->getMessage();
+      error_log('Unable to validate local user: ' . $e->getMessage());
       return false;
     }
   }
