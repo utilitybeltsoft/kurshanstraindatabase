@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+  http_response_code(403);
+  exit();
+}
+
 require_once(__DIR__ . '/../classes/classes_search.php');
 require_once(__DIR__ . '/../classes/classes_search_output.php');
 require_once(__DIR__ . '/../classes/html.php');
