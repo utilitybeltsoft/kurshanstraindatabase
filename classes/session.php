@@ -11,6 +11,18 @@ if (!(isset($_SESSION['loggedin']))) {
   exit();
 }
 
+function currentUserIsAdministrator(): bool {
+  require_once(__DIR__ . '/classes_database.php');
+  return (new User('', '', '', 'local'))->IsCurrentUserAnEditor();
+}
+
+function requireAdministrator(): void {
+  if (!currentUserIsAdministrator()) {
+    http_response_code(403);
+    exit('Administrator access is required.');
+  }
+}
+
 function ourheader($page) {
   header($page);
   exit();

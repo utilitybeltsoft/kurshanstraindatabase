@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isTransGeneBeingEdited = (bool)($_POST['originalTransGeneEdited'] ?? false);
+if ($isTransGeneBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -67,7 +74,6 @@
 
       // this name reflects the lab-produced name with its current location, which may not be the originally passed name
       // due to a change in chromosome status
-      $isTransGeneBeingEdited = $_POST['originalTransGeneEdited'];
       if ($isTransGeneBeingEdited) {
 
         $theOriginalLocation = $_POST['original_transgeneLocation_postVar'];

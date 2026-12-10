@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isGeneBeingEdited = (bool)($_POST['originalGeneEdited'] ?? false);
+if ($isGeneBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -8,7 +15,6 @@
   <body>
     <?php
 
-      $isGeneBeingEdited = $_POST['originalGeneEdited'];
       if ($isGeneBeingEdited) {
         $theOldChromosome = $_POST['orginalChromosome_htmlName'];
         $theOldGeneName = $_POST['originalGeneLetters_htmlName'] . "-" . $_POST['originalGeneNumbers_htmlName'];

@@ -66,6 +66,13 @@ try {
         $respond(400, ['success' => false, 'error' => 'Invalid strain action.']);
         exit();
     }
+    $isAdministrator = currentUserIsAdministrator();
+    if (!$isAdministrator && $whichProcess !== 'handoff') {
+        $phase = 'forbidden';
+        $respond(403, ['success' => false, 'error' => 'Administrator access is required for this action.']);
+        exit();
+    }
+
     $diagnostic('action', ['strain_id' => $strainID, 'action' => $whichProcess]);
     require_once(__DIR__ . '/../classes/classes_load_elements.php');
     $geneElementObjectToEdit = new LoadParentStrains();
@@ -138,8 +145,10 @@ try {
     $strainObject = new Strain($geneElementArrayToEdit['strainName_col'], $isolationNameNotUsed, $frozenDate, $thawedDateNotUsed, $commentNotUsed,$parentStrainsNotUsed,$allelesNotUsed,$transGenesNotUsed,$balancersNotUsed,$contributorNotUsed[0],$frozenLocationNotUsed,$nitrogenNotUsed,$lastVialStateNotUsed,$lastVialer[0],$handOffDate, $survivalDate, $movedDate, $isNitrogenFreezeDateSet, $nitrogenFreezeDate,$highValueStrainReasonNotUsed[0]);
 
     $phase = 'saving';
-    if (!$strainObject->processStrainStatus($strainID, $whichProcess)) {
-        throw new RuntimeException('Strain status update failed.');
+    if (!$strainObject->processStrainStatus($strainID, $whichProcess, $isAdministrator)) {
+        $phase = 'forbidden';
+        $respond(403, ['success' => false, 'error' => 'This strain is not in your handoff queue.']);
+        exit();
     }
     $phase = 'verifying';
     $after = $geneElementObjectToEdit->returnSpecificRecord($strainID);

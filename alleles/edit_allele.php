@@ -1,4 +1,9 @@
-<?php include_once('../classes/session.php');?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+if (isset($_POST['allelesArray_htmlName'])) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>

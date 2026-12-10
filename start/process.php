@@ -5,6 +5,7 @@
     exit();
   }
   csrfValidateRequest();
+  requireAdministrator();
   include_once('../classes/classes_database.php');
   include_once("../classes/classes_load_elements.php");
 

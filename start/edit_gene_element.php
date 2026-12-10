@@ -1,4 +1,7 @@
-<?php include_once('../classes/session.php');?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+requireAdministrator();
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>

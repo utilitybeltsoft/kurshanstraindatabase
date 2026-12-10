@@ -151,23 +151,17 @@ class User extends Peri_Database {
   // it inherits from the database class. reference to database is static not the whole class
   // we use the session superglobal to determine who the current user is
   // this contains the user id, not the username
-  public function IsCurrentUserAnEditor() {
-    try {
-      // we check if there’s a current user
-      if (isset($_SESSION['user'])) {
-        $preparedSQLQuery = $this->sqlPrepare("SELECT adminUser_col FROM $this->tableName_prop WHERE author_id = ?");
-        $itemsToCheck = array($_SESSION['user']);
-        $preparedSQLQuery->execute($itemsToCheck);
-        $existingElement = $preparedSQLQuery->fetch();
-
-        if ($existingElement['adminUser_col'] == 1) {
-          return true;
-        }
-        return false;
-      }
+  public function IsCurrentUserAnEditor(): bool {
+    if (!isset($_SESSION['user'])) {
+      return false;
     }
-    catch(Exception $e) {
-      echo $e->getMessage();
+
+    try {
+      $query = $this->sqlPrepare("SELECT adminUser_col FROM $this->tableName_prop WHERE author_id = ?");
+      $query->execute([$_SESSION['user']]);
+      return (int)$query->fetchColumn() === 1;
+    } catch (Exception $exception) {
+      error_log('Unable to check administrator access: ' . $exception->getMessage());
       return false;
     }
   }
