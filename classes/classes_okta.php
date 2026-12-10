@@ -76,24 +76,6 @@ class OktaAuth {
     return in_array('frankeldatabase_admin_users', $this->groupsFromClaims($claims), true);
   }
 
-  public function authorizationDebug(array $claims): array {
-    $groups = $this->groupsFromClaims($claims);
-    return [
-      'required_groups' => [
-        'frankeldatabase_users',
-        'frankeldatabase_admin_users',
-      ],
-      'groups_claim_exists' => array_key_exists('groups', $claims),
-      'groups_claim_type' => array_key_exists('groups', $claims) ? gettype($claims['groups']) : NULL,
-      'groups_returned' => $groups,
-      'authorized' => $this->isAuthorizedUser($claims),
-      'admin' => $this->isAdmin($claims),
-      'claim_keys_returned' => array_keys($claims),
-      'subject_present' => isset($claims['sub']) && is_string($claims['sub']) && $claims['sub'] !== '',
-      'email_present' => isset($claims['email']) && is_string($claims['email']) && $claims['email'] !== '',
-    ];
-  }
-
   public function displayName(array $claims): string {
     foreach (['name', 'preferred_username', 'email'] as $key) {
       if (isset($claims[$key]) && is_string($claims[$key]) && trim($claims[$key]) !== '') {

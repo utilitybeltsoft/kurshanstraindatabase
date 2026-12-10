@@ -13,7 +13,7 @@ try {
   $claims = $oktaAuth->claimsFromCallback($_GET);
 
   if (!($oktaAuth->isAuthorizedUser($claims))) {
-    throw new RuntimeException('Your Okta account is not assigned to the Frankel database user or admin group. Debug: ' . json_encode($oktaAuth->authorizationDebug($claims), JSON_UNESCAPED_SLASHES));
+    throw new RuntimeException('The Okta account is not assigned to the database.');
   }
 
   $userObject = new User("", "", "", "okta");
@@ -26,9 +26,9 @@ try {
 
   $userObject->setupSessionForUserID($authorID);
 }
-catch(Exception $e) {
+catch (Throwable $e) {
   error_log('Okta callback failed: ' . $e->getMessage());
-  $oktaDebugMessage = $e->getMessage();
+  header('Cache-Control: no-store');
   http_response_code(401);
 ?>
 <!DOCTYPE html>
@@ -37,9 +37,6 @@ catch(Exception $e) {
   <title><?php echo AppSettings::labName(); ?> Strain Database</title>
   <meta charset="utf-8">
   <link rel="stylesheet" type="text/css" href="../css/kurshan.css"/>
-  <script>
-    console.error('Okta login failed', <?php echo json_encode($oktaDebugMessage, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>);
-  </script>
 </head>
 <body class="bg-light">
   <div class="container">
@@ -47,11 +44,7 @@ catch(Exception $e) {
       <img class="d-block mx-auto mb-4" alt="" width="144" height="144" src="/images/peri-logo.jpg">
       <h2><?php echo AppSettings::labName(); ?> Strain Database</h2>
       <p class="lead">Login failed</p>
-      <p><?php echo htmlspecialchars($e->getMessage(), ENT_QUOTES); ?></p>
-      <div style="margin: 1rem auto; max-width: 960px; text-align: left;">
-        <h3>Okta debug details</h3>
-        <pre style="white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #f8f9fa; border: 1px solid #ced4da;"><?php echo htmlspecialchars($oktaDebugMessage, ENT_QUOTES); ?></pre>
-      </div>
+      <p>We could not sign you in with Okta. Try again or contact the database administrator if the problem persists.</p>
       <a class="btn btn-primary" href="../start/login_landing.php">Try again</a>
     </div>
   </div>
