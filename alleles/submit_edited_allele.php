@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isEntityBeingEdited = (bool)($_POST['originalAlleleEdited'] ?? false);
+if ($isEntityBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -9,7 +16,6 @@
     <?php
       require_once('../classes/classes_gene_elements.php');
 
-      $isEntityBeingEdited = $_POST['originalAlleleEdited'];
 
       if ($isEntityBeingEdited) {
         $theOriginalAlleleName = $_POST['original_allele_letters_postvar'] . $_POST['original_allele_numbers_postvar'];

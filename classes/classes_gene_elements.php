@@ -1011,31 +1011,31 @@
 		$this->actualLoggingObject->appendToLog($theStrainLog);
 	}
 
-	public function processStrainStatus($existingGeneElementID_param, $whichProcess_param) {
+	public function processStrainStatus($existingGeneElementID_param, $whichProcess_param, bool $isAdministrator): bool {
 		try {
 			switch($whichProcess_param) {
 		      case "handoff":
-		      	$preparedSQLUpdate = $this->sqlPrepare("UPDATE $this->tableName_prop SET $this->columnDateHandedOff_prop = ? WHERE strain_id = ?");
-				$itemstoUpdate = array($this->actualDateHandedOff_prop,$existingGeneElementID_param);
-
-				$userObject = new User("","","","local"); // we don’t need to assign any variables here; we just need it to query the database author table
-				if ($userObject->IsCurrentUserAnEditor()) {
-					$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed off to me";
-				} else {
-					$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed off to strain manager";
+				$sql = "UPDATE $this->tableName_prop SET $this->columnDateHandedOff_prop = ? WHERE strain_id = ?";
+				$itemstoUpdate = [$this->actualDateHandedOff_prop, $existingGeneElementID_param];
+				if (!$isAdministrator) {
+					// Check the queue assignment in the write itself so a stale request
+					// cannot hand off a strain after it was reassigned or handed off.
+					$sql .= " AND $this->columnDateHandedOff_prop IS NULL
+						AND ((isLastVial_col = 0 AND author_fk = ?)
+							OR (isLastVial_col = 1 AND lastVialContributor_fk =
+								(SELECT contributor_fk FROM author_table WHERE author_id = ?)))";
+					$authorID = $_SESSION['user'] ?? null;
+					array_push($itemstoUpdate, $authorID, $authorID);
 				}
-		        break;
-		       case "sendback":
-		       	$preparedSQLUpdate = $this->sqlPrepare("UPDATE $this->tableName_prop SET $this->columnDateHandedOff_prop = ?, $this->columnDateMoved_prop = ? WHERE strain_id = ?");
-				$itemstoUpdate = array($this->actualDateHandedOff_prop,$this->actualDateMoved_prop, $existingGeneElementID_param);
-
-				$userObject = new User("","","","local"); // we don’t need to assign any variables here; we just need it to query the database author table
-				if ($userObject->IsCurrentUserAnEditor()) {
-					$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed back to the strain creator";
-				} else {
-					$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed back to my handoff queue";
-				}
-		       	break;
+				$preparedSQLUpdate = $this->sqlPrepare($sql);
+				$handoffTarget = $isAdministrator ? 'to me' : 'to strain manager';
+				$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed off " . $handoffTarget;
+				break;
+		      case "sendback":
+				$preparedSQLUpdate = $this->sqlPrepare("UPDATE $this->tableName_prop SET $this->columnDateHandedOff_prop = ?, $this->columnDateMoved_prop = ? WHERE strain_id = ?");
+				$itemstoUpdate = [$this->actualDateHandedOff_prop, $this->actualDateMoved_prop, $existingGeneElementID_param];
+				$theStrainLog = "updated strain " . $this->actualElementName_prop . " with status: handed back to the strain creator";
+				break;
 		      case "frozen":
 		      	// here we are coming from the main screen
 		      	// we should only update the nitrogen date if hadn't been previously set
@@ -1064,6 +1064,9 @@
 		        break;
 		    }
 			$preparedSQLUpdate->execute($itemstoUpdate);
+			if ($whichProcess_param === 'handoff' && !$isAdministrator && $preparedSQLUpdate->rowCount() === 0) {
+				return false;
+			}
 			
 			$this->actualLoggingObject->appendToLog($theStrainLog);
 			return true;
@@ -1071,7 +1074,7 @@
 		catch(Exception $e) {
 			error_log("Strain status update failed: " . $e->getMessage());
 			$this->actualLoggingObject->appendToLog($e->getMessage());
-			return false;
+			throw $e;
 		}
 	}
 

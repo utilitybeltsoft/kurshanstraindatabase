@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isStrainBeingEdited = (bool)($_POST['originalStrainEdited'] ?? false);
+if ($isStrainBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -7,7 +14,6 @@
   </head>
   <body>
     <?php
-      $isStrainBeingEdited = $_POST['originalStrainEdited'];
 
       $theNewIsolationName = $_POST['isolation_htmlName'];
 
@@ -282,11 +288,14 @@
             break;
         }
       } else {
-          // we are entering a new strain for the first time
-
-        if(($theNewHandedOffState) && ($theNewHandedOffState != $theOriginalHandedOffState)) {
-          $theNewHandedOffDate = date("Y-m-d");
-        }
+        // A new strain can be handed off at creation. Other status dates
+        // come from administrator actions after the strain exists.
+        $theNewHandedOffDate = $theNewHandedOffState ? date("Y-m-d") : null;
+        $theNewDateFrozen = null;
+        $theNewSurvivalDate = null;
+        $theNewMovedDate = null;
+        $theNewSetNitrogenFrozenDate = 0;
+        $theNewNitrogenFrozenDate = null;
 
           $dummyThawed=NULL;
           $unsavedFreezerLocation="";

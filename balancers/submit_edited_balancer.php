@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isBalancerBeingEdited = (bool)($_POST['originalBalancerEdited'] ?? false);
+if ($isBalancerBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -8,7 +15,6 @@
   <body>
     <?php
 
-      $isBalancerBeingEdited = $_POST['originalBalancerEdited'];
       if ($isBalancerBeingEdited) {
 
         $theOldChromosome1 = $_POST['orginalChromosome1_htmlName'];

@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$singleElementBeingEdited = (bool)($_POST['original_isElementBeingEdited_postvar'] ?? false);
+if ($singleElementBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -13,7 +20,6 @@
 
         require_once('../classes/classes_single_element.php');
 
-        $singleElementBeingEdited = $_POST['original_isElementBeingEdited_postvar'];
 
         error_log("in submit, ".  $singleElementBeingEdited);
 

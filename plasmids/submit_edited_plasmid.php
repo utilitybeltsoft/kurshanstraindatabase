@@ -1,4 +1,11 @@
-<?php include_once('../classes/session.php'); csrfValidateRequest(); ?>
+<?php
+require_once(__DIR__ . '/../classes/session.php');
+csrfValidateRequest();
+$isEntityBeingEdited = (bool)($_POST['originalPlasmidEdited'] ?? false);
+if ($isEntityBeingEdited) {
+  requireAdministrator();
+}
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -7,7 +14,6 @@
   </head>
   <body>
     <?php
-        $isEntityBeingEdited = $_POST['originalPlasmidEdited'];
 
         $thePlasmidName = "";
         if(isset($_POST['plasmidName_htmlName'])) {
