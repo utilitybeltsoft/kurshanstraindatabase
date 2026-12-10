@@ -445,7 +445,8 @@
             //$strainLink = '<a href=print_strain.php?id=' . $strainID . '>' . $strainName . '</a>'; // by concatenating double quotes aren’t needed
 
             $theTableOutputClass->appendTableDataWithClassAndID($strainName,'strain', $strainCellID); // what class is this?
-            $thePrintOutputClass->appendToPrintData($strainName);
+            $thePrintOutputClass->appendToPrintData('strain id', $strainID);
+            $thePrintOutputClass->appendToPrintData('strain name', $strainName);
 
 // this is the genotype cell
 // we display the allele and transgene for each chromosome with the chromosome number
@@ -582,12 +583,12 @@
 
               //echo "</td>";
               $theTableOutputClass->appendTableData($theDisplayGenotypeString);
-              $thePrintOutputClass->appendToPrintData($theDisplayGenotypeString);
+              $thePrintOutputClass->appendToPrintData('genotype', $theDisplayGenotypeString);
 // SECTION 3, end genotype
 // isolation name
               $data = htmlspecialchars($theStrainArray['isolationName_col'],ENT_QUOTES);
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('isolation name', $data);
 
 // strain comments
               //$theTableOutputClass->appendTableData($theStrainArray['comments_col']); // BUG; there is some character here causing a hidden field to become unhidden
@@ -595,7 +596,7 @@
 
               $theTableOutputClass->appendTableData($theComments);
 
-              $thePrintOutputClass->appendToPrintData($theComments);
+              $thePrintOutputClass->appendToPrintData('strain comments', $theComments);
 
               // we may change this: put chromosome at beginning and bold it, put in a return
               // IV:
@@ -642,7 +643,7 @@
               }
 
               $theTableOutputClass->appendTableData($theCommentString);
-              $thePrintOutputClass->appendToPrintData($theCommentString);
+              $thePrintOutputClass->appendToPrintData('genotype comments', $theCommentString);
 
               $theTransGeneLine = "";
 
@@ -696,7 +697,7 @@
                   $theTransGeneCoinjectionMarkerName = $theTransGeneCoinjectionMarkerRecord['coInjectionMarkerName_col'];
                 }
                 if ($theTransGeneCoinjectionMarkerName != "") {
-                  $theTransGeneLine = $theTransGeneLine . $theTransGeneCoinjectionMarkerName;
+                  $theTransGeneLine = $theTransGeneLine . h($theTransGeneCoinjectionMarkerName);
                 } else {
                   // no coinjection marker
                   // we display nothing here
@@ -710,7 +711,7 @@
 
             				$thePlasmid = new LoadPlasmid();
             				$thePlasmidArray = $thePlasmid->returnSpecificRecord($thePlasmidID);
-                    $theTransGeneLine = $theTransGeneLine . $thePlasmidArray['plasmidName_col'];
+                    $theTransGeneLine = $theTransGeneLine . h($thePlasmidArray['plasmidName_col']);
 
                     if ($theCount < $thePlasmidArrayCount) {
                       $theTransGeneLine = $theTransGeneLine . ", ";
@@ -728,7 +729,7 @@
 
 // SECTION 3
               $theTableOutputClass->appendTableData($theTransGeneLine);
-              $thePrintOutputClass->appendToPrintData($theTransGeneLine);
+              $thePrintOutputClass->appendToPrintData('transgene info', $theTransGeneLine);
 
               $theParentStrainObject = new LoadParentStrains();
               $theParentStrainArray = $theParentStrainObject->searchRelatedToStrain($theStrainID['strain_id']);
@@ -742,7 +743,7 @@
               }
 
               $theTableOutputClass->appendTableData($theParentStrainLine);
-              $thePrintOutputClass->appendToPrintData($theParentStrainLine);
+              $thePrintOutputClass->appendToPrintData('parent strains', $theParentStrainLine);
 
               // this needs to do a lookup
               $theContributor = new LoadContributor();
@@ -752,13 +753,13 @@
                 $data = htmlspecialchars($theContributorArray['contributorName_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('contributor', $data);
 
               $theTableOutputClass->appendTableData($theStrainArray['fullFreezer_col']);
-              $thePrintOutputClass->appendToPrintData($theStrainArray['fullFreezer_col']);
+              $thePrintOutputClass->appendToPrintData('freezer location', $theStrainArray['fullFreezer_col']);
 
               $theTableOutputClass->appendTableData($theStrainArray['fullNitrogen_col']);
-              $thePrintOutputClass->appendToPrintData($theStrainArray['fullNitrogen_col']);
+              $thePrintOutputClass->appendToPrintData('nitrogen location', $theStrainArray['fullNitrogen_col']);
 
               echo "<td>";
 
@@ -785,7 +786,7 @@
   	            }
               }
               $theTableOutputClass->appendExportedTableData($theSequenceFileName);
-              $thePrintOutputClass->appendToPrintData($theSequenceFileName);
+              $thePrintOutputClass->appendToPrintData('allele sequence file', $theSequenceFileName);
               echo "</td>";
               
               
@@ -797,7 +798,7 @@
                 $theHandedOffDate = htmlspecialchars($theStrainArray['dateHandedOff_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($theHandedOffDate);
-              $thePrintOutputClass->appendToPrintData($theHandedOffDate);
+              $thePrintOutputClass->appendToPrintData('handed off date', $theHandedOffDate);
 
               if ($theStrainArray['dateFrozen_col'] == null) {
                 $theFrozenDate = "";
@@ -805,7 +806,7 @@
                 $theFrozenDate = htmlspecialchars($theStrainArray['dateFrozen_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($theFrozenDate);
-              $thePrintOutputClass->appendToPrintData($theFrozenDate);
+              $thePrintOutputClass->appendToPrintData('frozen on', $theFrozenDate);
 
               if ($theStrainArray['dateSurvived_col'] == null) {
                 $theSurvivalDate = "";
@@ -813,7 +814,7 @@
                 $theSurvivalDate = htmlspecialchars($theStrainArray['dateSurvived_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($theSurvivalDate);
-              $thePrintOutputClass->appendToPrintData($theSurvivalDate);
+              $thePrintOutputClass->appendToPrintData('survived on', $theSurvivalDate);
 
               if ($theStrainArray['dateMoved_col'] == null) {
                 $theMovedDate = "";
@@ -821,14 +822,14 @@
                 $theMovedDate = htmlspecialchars($theStrainArray['dateMoved_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($theMovedDate);
-              $thePrintOutputClass->appendToPrintData($theMovedDate);
+              $thePrintOutputClass->appendToPrintData('moved to final dest on', $theMovedDate);
 
               $data = "";
               if (isset($theStrainArray['dateThawed_col']) && $theStrainArray['dateThawed_col'] != "") {
                 $data = htmlspecialchars($theStrainArray['dateThawed_col'],ENT_QUOTES);
               }
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('thawed on', $data);
 
               // 7th revision, 6/6/24
               $data = "";
@@ -838,7 +839,7 @@
                 $data = $theHighValueArray['strain_value'];
               }
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('high value reason', $data);
 
               // this needs to do a lookup
               $data = "";
@@ -848,7 +849,7 @@
                 $data = $theAuthorArray['authorName_col'];
               }
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('authored by', $data);
 
               // this needs to do a lookup
               $data = "";
@@ -858,7 +859,7 @@
                 $data = $theEditorArray['authorName_col'];
               }
               $theTableOutputClass->appendTableData($data);
-              $thePrintOutputClass->appendToPrintData($data);
+              $thePrintOutputClass->appendToPrintData('edited by', $data);
 
               // assign the http link (URL) of all the strain info to the strain name
               $thePrintOutputClass->assignToStrainName($strainCellID, $strainName);
