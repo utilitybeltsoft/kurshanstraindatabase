@@ -62,21 +62,69 @@
   }
 
   class PrintOutputClass {
-    protected $fileData;
+    // These are ordered as they appeared in the old positional payload.
+    // True indicates a value reused from an HTML search-result cell.
+    private const RESULT_FIELDS = [
+      'strain name' => true,
+      'genotype' => true,
+      'isolation name' => true,
+      'strain comments' => true,
+      'genotype comments' => true,
+      'transgene info' => true,
+      'parent strains' => true,
+      'contributor' => true,
+      'freezer location' => false,
+      'nitrogen location' => false,
+      'allele sequence file' => true,
+      'handed off date' => true,
+      'frozen on' => true,
+      'survived on' => true,
+      'moved to final dest on' => true,
+      'thawed on' => true,
+      'high value reason' => false,
+      'authored by' => false,
+      'edited by' => false,
+    ];
 
-      public function __construct() {
-        $this->fileData = "";
+    private array $fields = [];
+
+    private static function plainText(string $field, string $value): string {
+      if (self::RESULT_FIELDS[$field] ?? false) {
+        return html_entity_decode(str_replace('<br>', "\n", $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+      }
+      return $value;
+    }
+
+    public function appendToPrintData(string $field, $value): void {
+      $this->fields[$field] = self::plainText($field, (string)$value);
+    }
+
+    public static function decodeFields($payload): array {
+      $labels = ['strain id', ...array_keys(self::RESULT_FIELDS)];
+      $fields = array_fill_keys($labels, '');
+      if (!is_string($payload)) {
+        return $fields;
       }
 
-    // paragraph symbol is the delimiter
-    public function appendToPrintData ($stringToAppend_param) {
-      $this->fileData = $this->fileData . "¶"  . $stringToAppend_param;
+      if (str_starts_with($payload, '¶')) {
+        $values = explode('¶', substr($payload, strlen('¶')));
+        foreach (array_keys(self::RESULT_FIELDS) as $index => $field) {
+          $fields[$field] = self::plainText($field, $values[$index] ?? '');
+        }
+        return $fields;
+      }
+
+      $values = json_decode($payload, true);
+      foreach ($labels as $field) {
+        if (is_string($values[$field] ?? null)) {
+          $fields[$field] = $values[$field];
+        }
+      }
+      return $fields;
     }
 
     public function assignToStrainName ($inID_param, $inLinkText_param = NULL) {
-    
-      //BUGFixed, need to encode and decode because html can't process original string
-      $fileDataEncoded = urlencode($this->fileData);
+      $fileDataEncoded = rawurlencode(json_encode($this->fields, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
       $linkText = $inLinkText_param ?? $inID_param;
       $linkHtml = '<a href="print_strain.php?output=' . $fileDataEncoded . '" target="_blank" rel="noopener noreferrer">' . $linkText . '</a>';
 

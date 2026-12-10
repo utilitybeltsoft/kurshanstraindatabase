@@ -15,6 +15,10 @@
       body {
         font-size: 12px !important;
       }
+
+      .print-value {
+        white-space: pre-wrap;
+      }
     </style>
 
   </head>
@@ -26,44 +30,20 @@
       </div>
       
       <?php
-        require_once("../classes/classes_search.php");
-        require_once("../classes/classes_load_elements.php");
         require_once("../classes/classes_search_output.php");
 
-        $theOutputString = urldecode($_GET['output']);
-        
-        $theOutputStringBrokenUp = explode("¶", $theOutputString);
-        $strainFields = [
-          'strain id' => $theOutputStringBrokenUp[1] ?? '',
-          'strain name' => $theOutputStringBrokenUp[2] ?? '',
-          'genotype' => $theOutputStringBrokenUp[3] ?? '',
-          'isolation name' => $theOutputStringBrokenUp[4] ?? '',
-          'strain comments' => $theOutputStringBrokenUp[5] ?? '',
-          'genotype comments' => $theOutputStringBrokenUp[6] ?? '',
-          'transgene info' => $theOutputStringBrokenUp[7] ?? '',
-          'parent strains' => $theOutputStringBrokenUp[8] ?? '',
-          'contributor' => $theOutputStringBrokenUp[9] ?? '',
-          'freezer location' => $theOutputStringBrokenUp[10] ?? '',
-          'nitrogen location' => $theOutputStringBrokenUp[11] ?? '',
-          'allele sequence file' => $theOutputStringBrokenUp[12] ?? '',
-          'handed off date' => $theOutputStringBrokenUp[13] ?? '',
-          'frozen on' => $theOutputStringBrokenUp[14] ?? '',
-          'survived on' => $theOutputStringBrokenUp[15] ?? '',
-          'moved to final dest on' => $theOutputStringBrokenUp[16] ?? '',
-          'thawed on' => $theOutputStringBrokenUp[17] ?? '',
-          'authored by' => $theOutputStringBrokenUp[18] ?? '',
-          'edited by' => $theOutputStringBrokenUp[19] ?? '',
-        ];
+        $strainFields = PrintOutputClass::decodeFields($_GET['output'] ?? null);
 
         echo "<table class='table table-striped table-hover table-bordered'>";
         foreach ($strainFields as $label => $value) {
           echo "<tr class='table-primary'>";
             echo "<td>" . h($label) . "</td>";
-            echo "<td>" . h($value) . "</td>";
+            echo "<td class='print-value'>" . h($value) . "</td>";
           echo "</tr>";
         }
         echo "</table>";
 
       ?>
+    </div>
   </body>
 </html>

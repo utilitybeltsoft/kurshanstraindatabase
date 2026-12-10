@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once(__DIR__ . '/../classes/classes_search.php');
+require_once(__DIR__ . '/../classes/classes_search_output.php');
+require_once(__DIR__ . '/../classes/html.php');
 
 final class SearchTestFailure extends RuntimeException {}
 
@@ -298,6 +300,42 @@ function search_test_comment_bindings(string $comment, bool $phrase = false): ar
 	});
 }
 
+function search_test_assert_print_roundtrip(): void {
+	$comments = "A+B & C ¶ 100% <marker>";
+	$print = new PrintOutputClass();
+	$print->appendToPrintData('strain id', 42);
+	$print->appendToPrintData('strain name', 'PTK42');
+	$print->appendToPrintData('strain comments', h($comments));
+	$print->appendToPrintData('genotype comments', 'Line 1<br>Line 2');
+	$print->appendToPrintData('authored by', 'A &amp; B');
+	ob_start();
+	$print->assignToStrainName('strain-result-42', 'PTK42');
+	$script = ob_get_clean();
+	search_test_assert(preg_match('/innerHTML = (.+);/', $script, $scriptMatch) === 1, 'Missing print link script.');
+	$link = json_decode($scriptMatch[1], true, 512, JSON_THROW_ON_ERROR);
+	search_test_assert(preg_match('/href="([^"]+)"/', $link, $linkMatch) === 1, 'Missing print link URL.');
+	parse_str(parse_url($linkMatch[1], PHP_URL_QUERY), $query);
+	$fields = PrintOutputClass::decodeFields($query['output']);
+	search_test_assert($fields['strain id'] === '42' && $fields['strain name'] === 'PTK42', 'Strain fields shifted.');
+	search_test_assert($fields['strain comments'] === $comments, 'Punctuation changed in print comments.');
+	search_test_assert($fields['genotype comments'] === "Line 1\nLine 2", 'Print line breaks were lost.');
+	search_test_assert($fields['authored by'] === 'A &amp; B', 'Plain-text author value was decoded.');
+}
+
+function search_test_assert_legacy_print_fields(): void {
+	$legacy = array_fill(0, 19, '');
+	$legacy[0] = 'PTK42';
+	$legacy[3] = 'A+B &amp; C';
+	$legacy[16] = 'Preserve';
+	$legacy[17] = 'Author';
+	$legacy[18] = 'Editor';
+	parse_str('output=' . urlencode('¶' . implode('¶', $legacy)), $query);
+	$fields = PrintOutputClass::decodeFields($query['output']);
+	search_test_assert($fields['strain name'] === 'PTK42' && $fields['strain comments'] === 'A+B & C', 'Legacy fields were changed.');
+	search_test_assert($fields['high value reason'] === 'Preserve' && $fields['authored by'] === 'Author' && $fields['edited by'] === 'Editor', 'Legacy labels shifted.');
+	search_test_assert($fields['strain id'] === '', 'Legacy links did not carry an ID.');
+}
+
 $ids = search_test_fixture_ids();
 $failures = [];
 $passes = 0;
@@ -314,6 +352,8 @@ foreach (search_test_cases($ids) as $case) {
 }
 
 $shapeCases = [
+	['print link preserves named fields and punctuation', 'search_test_assert_print_roundtrip'],
+	['existing print links map fields to the right labels', 'search_test_assert_legacy_print_fields'],
 	['comment word search discards empty terms', static fn() => search_test_assert(search_test_comment_bindings(" marker  \t GFP \n") === ['\\bmarker\\b', '\\bGFP\\b'], 'Unexpected comment terms.')],
 	['blank comment adds no search terms', static fn() => search_test_assert(search_test_comment_bindings(" \t\n") === [], 'Blank comment added a term.')],
 	['comment phrase search keeps one phrase', static fn() => search_test_assert(search_test_comment_bindings(' marker GFP ', true) === ['\\bmarker GFP\\b'], 'Unexpected comment phrase.')],
