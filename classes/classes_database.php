@@ -108,7 +108,10 @@ class User extends Peri_Database {
       $this->beginTransaction();
 
       $newContributorObject = new NewContributor($this->actualName_prop);
-      $newContributorID = $newContributorObject->insertOurEntryAndReturnID();
+      $newContributorID = (int)$newContributorObject->insertOurEntryAndReturnID();
+      if ($newContributorID <= 0) {
+        throw new RuntimeException('Contributor creation did not return a valid ID.');
+      }
 
       $preparedSQLInsert = Peri_Database::$pdo_prop->prepare("INSERT INTO $this->tableName_prop (authorName_col,email_col,hashedPassword_col,isActive_col, verified_col, contributor_fk, authProvider_col, oidcSub_col) VALUES (?,?,?,?,?,?,?,?)");
 
