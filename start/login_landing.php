@@ -3,6 +3,12 @@
 	require_once(__DIR__ . '/../classes/csrf.php');
 	csrfEnsureSession();
 	$instanceKey = AppSettings::instanceKey();
+	$loginError = match ($_GET['login'] ?? '') {
+		'username_required' => 'Enter your username.',
+		'password_required' => 'Enter your password.',
+		'failed' => 'Sign-in failed. Check your username and password, then try again.',
+		default => null,
+	};
 ?>
 <!DOCTYPE html>
 <html>
@@ -32,9 +38,9 @@
 			<img class="d-block mx-auto mb-4" alt="" width="144" height="144" src="/images/peri-logo.jpg">
       <h2><?php echo AppSettings::labName(); ?> Strain Database</h2>
       <p class="lead">Login</p>
-			<?php if (($_GET['login'] ?? '') === 'failed') { ?>
+			<?php if ($instanceKey === 'peri' && $loginError !== null) { ?>
 				<div class="alert alert-danger" role="alert">
-					That username or password did not match an active local account.
+					<?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?>
 				</div>
 			<?php } ?>
     </div>

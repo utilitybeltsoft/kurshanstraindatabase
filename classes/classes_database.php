@@ -126,24 +126,26 @@ class User extends Peri_Database {
     }
   }
 
-  public function IsValidUser(?string $password = null): bool {
-    $theUserIsValid = false;
+  public function localLoginFailure(string $password): ?string {
+    $query = $this->sqlPrepare("SELECT hashedPassword_col,isActive_col,authProvider_col FROM $this->tableName_prop WHERE authorName_col = ?");
+    $query->execute([$this->actualName_prop]);
+    $account = $query->fetch();
 
-    try {
-      $preparedSQLQuery = $this->sqlPrepare("SELECT hashedPassword_col,isActive_col,authProvider_col FROM $this->tableName_prop WHERE authorName_col = ?");
-      $itemsToCheck = array($this->actualName_prop);
-      $preparedSQLQuery->execute($itemsToCheck);
-      $existingElement = $preparedSQLQuery->fetch();
+    if ($account === false) {
+      return 'username_not_found';
+    }
+    if (!$account['isActive_col']) {
+      return 'account_inactive';
+    }
+    if ($account['authProvider_col'] !== 'local') {
+      return 'account_uses_other_provider';
+    }
+    $hash = $account['hashedPassword_col'];
+    if ($hash === null || $hash === '') {
+      return 'password_hash_missing';
+    }
 
-      if (($existingElement !== false) && $existingElement['isActive_col'] && ($existingElement['authProvider_col'] === "local") && ($existingElement['hashedPassword_col'] !== NULL)) {
-        $theUserIsValid = password_verify($password ?? $this->actualInternalCode_prop, $existingElement['hashedPassword_col']);
-      }
-      return $theUserIsValid;
-    }
-    catch(Exception $e) {
-      error_log('Unable to validate local user: ' . $e->getMessage());
-      return false;
-    }
+    return password_verify($password, $hash) ? null : 'password_mismatch';
   }
 
   // we are inheriting from peri_database
