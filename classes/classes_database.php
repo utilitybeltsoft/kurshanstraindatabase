@@ -127,7 +127,7 @@ class User extends Peri_Database {
   }
 
   public function localLoginFailure(string $password): ?string {
-    $query = $this->sqlPrepare("SELECT hashedPassword_col,isActive_col,authProvider_col FROM $this->tableName_prop WHERE authorName_col = ?");
+    $query = $this->sqlPrepare("SELECT hashedPassword_col,isActive_col,authProvider_col,oidcSub_col FROM $this->tableName_prop WHERE authorName_col = ?");
     $query->execute([$this->actualName_prop]);
     $account = $query->fetch();
 
@@ -137,7 +137,10 @@ class User extends Peri_Database {
     if (!$account['isActive_col']) {
       return 'account_inactive';
     }
-    if ($account['authProvider_col'] !== 'local') {
+    $provider = $account['authProvider_col'];
+    // Older local accounts can have an empty provider and no Okta identity.
+    $legacyLocal = $provider === '' && $account['oidcSub_col'] === null;
+    if ($provider !== 'local' && !$legacyLocal) {
       return 'account_uses_other_provider';
     }
     $hash = $account['hashedPassword_col'];
