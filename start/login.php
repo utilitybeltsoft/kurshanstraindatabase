@@ -25,15 +25,9 @@
 	}
 	$username = trim($username);
 
-	require_once(__DIR__ . '/../classes/login_rate_limiter.php');
-
 	try {
 		$user = new User($username, '', '', 'local');
-		$result = (new LoginRateLimiter())->attempt(
-			$username,
-			$_SERVER['REMOTE_ADDR'] ?? '',
-			static fn(): bool => $user->IsValidUser($password)
-		);
+		$authenticated = $user->IsValidUser($password);
 	} catch (Throwable $exception) {
 		error_log('Peri login failed: ' . $exception->getMessage());
 		header('Cache-Control: no-store');
@@ -41,14 +35,7 @@
 		exit('Sign-in is temporarily unavailable. Please try again later.');
 	}
 
-	if ($result['retryAfter'] > 0) {
-		header('Cache-Control: no-store');
-		header('Retry-After: ' . $result['retryAfter']);
-		http_response_code(429);
-		exit('Too many sign-in attempts. Please wait before trying again.');
-	}
-
-	if ($result['authenticated']) {
+	if ($authenticated) {
 		$user->setupSession();
 	}
 

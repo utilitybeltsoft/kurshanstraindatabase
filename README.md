@@ -4,8 +4,6 @@ On the Peri instance, new users can open `/start/registration_landing.php` from 
 
 login_landing.php is directed by login.php to the start/start.php page where all the action is.
 
-Before enabling Peri local login from this checkout, run `php scripts/install_peri_login_rate_limit.php` from the Peri application directory using a database account that can create the throttle table. The migration can be run again safely. The login handler limits failed attempts to 10 per account and 50 per IP in a rolling 15-minute window. A successful sign-in clears that account's failures. Elisa uses Okta sign-in.
-
 classes_database.php uses classes/classes_app_settings.php to load app settings files stored outside the web root. The default appdata directory is /opt/straindatabase/appdata (Elisa). At Peri's physical web root /var/www/html/ku/kurshanlabdatabase.org, the app instead uses /home/ku/kurshanlabdatabase.org/appdata. Both contain app_settings.php, logging_files, and sequence_files. Only Elisa needs okta_settings.php; Peri uses local password login. See deployment-peri.md for setup.
 
 The app settings file must return an array with these keys:
