@@ -9,20 +9,27 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../classes/classes_database.php';
 
-$authorIDs = [];
+$authors = [];
+$idOptions = ['options' => ['min_range' => 1]];
 foreach (array_slice($argv, 1) as $argument) {
-  $id = filter_var($argument, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-  if ($id === false) {
-    fwrite(STDERR, "Invalid author ID: $argument\n");
+  [$authorID, $targetID] = array_pad(explode('=', $argument, 2), 2, null);
+  $authorID = filter_var($authorID, FILTER_VALIDATE_INT, $idOptions);
+  $targetID = $targetID === null ? null : filter_var($targetID, FILTER_VALIDATE_INT, $idOptions);
+  if ($authorID === false || $targetID === false) {
+    fwrite(STDERR, "Invalid author ID or contributor mapping: $argument\n");
     exit(2);
   }
-  $authorIDs[] = $id;
+  if (array_key_exists($authorID, $authors) && $authors[$authorID] !== $targetID) {
+    fwrite(STDERR, "Conflicting contributor mappings for author $authorID.\n");
+    exit(2);
+  }
+  $authors[$authorID] = $targetID;
 }
-if (!$authorIDs) {
-  fwrite(STDERR, "Usage: php scripts/repair_peri_contributor_links.php AUTHOR_ID [AUTHOR_ID ...]\n");
+if (!$authors) {
+  fwrite(STDERR, "Usage: php scripts/repair_peri_contributor_links.php AUTHOR_ID[=CONTRIBUTOR_ID] [...]\n");
   exit(2);
 }
-sort($authorIDs, SORT_NUMERIC);
+ksort($authors, SORT_NUMERIC);
 
 try {
   if (AppSettings::instanceKey() !== 'peri') {
@@ -33,17 +40,16 @@ try {
   $db->beginTransaction();
   try {
     $findAuthor = $db->sqlPrepare(
-      "SELECT authorName_col, contributor_fk, isActive_col, authProvider_col, oidcSub_col,
+      "SELECT contributor_fk, isActive_col, authProvider_col, oidcSub_col,
               (hashedPassword_col IS NOT NULL AND hashedPassword_col <> '') AS has_password
        FROM author_table WHERE author_id = ? FOR UPDATE"
     );
     $setLocalProvider = $db->sqlPrepare("UPDATE author_table SET authProvider_col = 'local' WHERE author_id = ?");
-    $findContributor = $db->sqlPrepare('SELECT contributor_id FROM contributor_table WHERE contributor_id = ?');
-    $createContributor = $db->sqlPrepare('INSERT INTO contributor_table (contributorName_col, outside_contributor_col) VALUES (?, 0)');
+    $findContributor = $db->sqlPrepare('SELECT contributor_id FROM contributor_table WHERE contributor_id = ? FOR UPDATE');
     $linkContributor = $db->sqlPrepare('UPDATE author_table SET contributor_fk = ? WHERE author_id = ?');
     $results = [];
 
-    foreach (array_unique($authorIDs) as $authorID) {
+    foreach ($authors as $authorID => $targetID) {
       $findAuthor->execute([$authorID]);
       $author = $findAuthor->fetch();
       if ($author === false) {
@@ -62,20 +68,24 @@ try {
       $findContributor->execute([$author['contributor_fk']]);
       $existingID = $findContributor->fetchColumn();
       if ($existingID !== false) {
+        if ($targetID !== null && $targetID !== (int)$existingID) {
+          throw new RuntimeException("Author $authorID already links to contributor $existingID. No links were changed.");
+        }
         $results[] = "Author $authorID already links to contributor $existingID.";
         continue;
       }
 
-      // If the name already exists, the unique key prevents assigning an
-      // existing contributor without confirming they are the same person.
-      $createContributor->execute([$author['authorName_col']]);
-      $contributorID = (int)$db->lastInsertId();
-      if ($contributorID <= 0) {
-        throw new RuntimeException("Contributor creation did not return an ID for author $authorID.");
+      if ($targetID === null) {
+        throw new RuntimeException("Author $authorID has no valid contributor link. Specify $authorID=CONTRIBUTOR_ID after identifying the existing contributor.");
       }
 
-      $linkContributor->execute([$contributorID, $authorID]);
-      $results[] = "Linked author $authorID to new contributor $contributorID.";
+      $findContributor->execute([$targetID]);
+      if ($findContributor->fetchColumn() === false) {
+        throw new RuntimeException("Contributor $targetID does not exist.");
+      }
+
+      $linkContributor->execute([$targetID, $authorID]);
+      $results[] = "Linked author $authorID to existing contributor $targetID.";
     }
 
     $db->commit();
