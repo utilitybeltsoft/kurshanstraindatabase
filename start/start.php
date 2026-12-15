@@ -132,6 +132,12 @@
 						echo "<div class='col-md-2 mb-3'>";
 							echo "<input type='submit' name='edit_htmlName' class='form-control btn btn-primary btn-block' formaction='lister.php' value='Edit Entries' alt='Edit Entries'/>";
 						echo "</div>";
+					if (AppSettings::instanceKey() === 'peri') {
+						require_once(__DIR__ . '/../classes/registration_access.php');
+						if (registrationAddressAllowed($_SERVER['REMOTE_ADDR'] ?? '')) {
+							echo "<div class='col-md-3 mb-3'><a class='btn btn-primary btn-block' href='issue_password_reset.php'>Reset a Password</a></div>";
+						}
+					}
 
 					echo "</div>";
 				}

@@ -38,6 +38,9 @@
 			<img class="d-block mx-auto mb-4" alt="" width="144" height="144" src="/images/peri-logo.jpg">
       <h2><?php echo AppSettings::labName(); ?> Strain Database</h2>
       <p class="lead">Login</p>
+			<?php if ($instanceKey === 'peri' && ($_GET['login'] ?? '') === 'password_reset') { ?>
+				<div class="alert alert-success" role="status">Password saved. Sign in with your new password.</div>
+			<?php } ?>
 			<?php if ($instanceKey === 'peri' && $loginError !== null) { ?>
 				<div class="alert alert-danger" role="alert">
 					<?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?>

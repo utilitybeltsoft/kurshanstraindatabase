@@ -51,6 +51,7 @@ class Peri_Database {
 }
 
 class User extends Peri_Database {
+  private ?array $verifiedLocalSession = null;
   protected $actualName_prop;
   protected $actualEmail_prop;
   protected $actualInternalCode_prop;
@@ -130,7 +131,8 @@ class User extends Peri_Database {
   }
 
   public function localLoginFailure(string $password): ?string {
-    $query = $this->sqlPrepare("SELECT hashedPassword_col,isActive_col,authProvider_col,oidcSub_col FROM $this->tableName_prop WHERE authorName_col = ?");
+    $this->verifiedLocalSession = null;
+    $query = $this->sqlPrepare("SELECT author_id,hashedPassword_col,isActive_col,authProvider_col,oidcSub_col FROM $this->tableName_prop WHERE authorName_col = ?");
     $query->execute([$this->actualName_prop]);
     $account = $query->fetch();
 
@@ -151,7 +153,12 @@ class User extends Peri_Database {
       return 'password_hash_missing';
     }
 
-    return password_verify($password, $hash) ? null : 'password_mismatch';
+    if (!password_verify($password, $hash)) {
+      return 'password_mismatch';
+    }
+
+    $this->verifiedLocalSession = [(int)$account['author_id'], hash('sha256', $hash)];
+    return null;
   }
 
   // we are inheriting from peri_database
@@ -190,17 +197,6 @@ class User extends Peri_Database {
     $userObject = new User("","","","local");
     $author = $userObject->fetchUserIdentify($_SESSION['user']);
   */
-
-  protected function fetchUserID () {
-    $preparedSQLQuery = $this->sqlPrepare("SELECT author_id FROM $this->tableName_prop WHERE authorName_col = ?");
-
-    $itemstoCheck = array($this->actualName_prop);
-    $preparedSQLQuery->execute($itemstoCheck);
-
-    $existingElement = $preparedSQLQuery->fetch();
-
-    return ($existingElement['author_id']);
-  }
 
   private function cleanOktaAuthorName(string $name, string $email): string {
     $baseName = trim($name);
@@ -290,7 +286,7 @@ class User extends Peri_Database {
     }
   }
 
-  public function setupSessionForUserID(int $authorID) {
+  public function setupSessionForUserID(int $authorID, ?string $passwordVersion = null) {
     if (session_status() !== PHP_SESSION_ACTIVE) {
       require_once(__DIR__ . '/session_cookie.php');
       startSecureSession();
@@ -298,14 +294,18 @@ class User extends Peri_Database {
     session_regenerate_id(true);
     $_SESSION['loggedin'] = true;
     $_SESSION['user'] = $authorID;
+    $_SESSION['password_version'] = $passwordVersion;
     error_log("in setupSessionForUserID, user is $authorID");
     $result = header("location: ../start/start.php");
     exit();
   }
 
   public function setupSession() {
-    $user = $this->fetchUserID();
-    $this->setupSessionForUserID($user);
+    if ($this->verifiedLocalSession === null) {
+      throw new LogicException('Cannot start a local session without verifying the password.');
+    }
+
+    $this->setupSessionForUserID(...$this->verifiedLocalSession);
   }
 }
 ?>

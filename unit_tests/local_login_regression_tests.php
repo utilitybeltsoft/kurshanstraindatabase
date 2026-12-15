@@ -39,6 +39,7 @@ final class LocalLoginTestUser extends User {
 
 $password = 'test password';
 $account = [
+  'author_id' => 17,
   'isActive_col' => 1,
   'authProvider_col' => 'local',
   'oidcSub_col' => null,
