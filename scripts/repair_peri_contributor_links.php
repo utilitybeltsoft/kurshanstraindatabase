@@ -32,7 +32,12 @@ try {
   $db = new Peri_Database();
   $db->beginTransaction();
   try {
-    $findAuthor = $db->sqlPrepare('SELECT authorName_col, contributor_fk FROM author_table WHERE author_id = ? FOR UPDATE');
+    $findAuthor = $db->sqlPrepare(
+      "SELECT authorName_col, contributor_fk, isActive_col, authProvider_col, oidcSub_col,
+              (hashedPassword_col IS NOT NULL AND hashedPassword_col <> '') AS has_password
+       FROM author_table WHERE author_id = ? FOR UPDATE"
+    );
+    $setLocalProvider = $db->sqlPrepare("UPDATE author_table SET authProvider_col = 'local' WHERE author_id = ?");
     $findContributor = $db->sqlPrepare('SELECT contributor_id FROM contributor_table WHERE contributor_id = ?');
     $createContributor = $db->sqlPrepare('INSERT INTO contributor_table (contributorName_col, outside_contributor_col) VALUES (?, 0)');
     $linkContributor = $db->sqlPrepare('UPDATE author_table SET contributor_fk = ? WHERE author_id = ?');
@@ -43,6 +48,15 @@ try {
       $author = $findAuthor->fetch();
       if ($author === false) {
         throw new RuntimeException("Author $authorID does not exist.");
+      }
+
+      if ($author['authProvider_col'] === '') {
+        if ($author['isActive_col'] && $author['oidcSub_col'] === null && $author['has_password']) {
+          $setLocalProvider->execute([$authorID]);
+          $results[] = "Set author $authorID's sign-in provider to local.";
+        } else {
+          $results[] = "Left author $authorID's provider blank because the account does not qualify as a legacy local account.";
+        }
       }
 
       $findContributor->execute([$author['contributor_fk']]);
@@ -72,6 +86,6 @@ try {
 
   echo implode(PHP_EOL, $results), PHP_EOL;
 } catch (Throwable $exception) {
-  fwrite(STDERR, 'Contributor repair failed: ' . $exception->getMessage() . PHP_EOL);
+  fwrite(STDERR, 'Peri account repair failed: ' . $exception->getMessage() . PHP_EOL);
   exit(1);
 }
