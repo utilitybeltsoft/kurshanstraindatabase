@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../classes/password_reset.php';
-requirePeriPasswordResetAccess();
+$connectionAddress = requirePeriPasswordResetAccess(reportAddress: true);
 require_once __DIR__ . '/../classes/session.php';
 requireAdministrator();
 
@@ -38,6 +38,7 @@ try {
 <body class="bg-light">
   <main class="container py-5">
     <h1>Reset a Password</h1>
+    <p>IP address seen by the server: <code><?= h($connectionAddress) ?></code></p>
     <p>Create a one-time link for a local user. Send it privately to the user. It expires in 30 minutes.</p>
     <?php if ($error !== null) { ?>
       <p class="alert alert-danger" role="alert"><?= h($error) ?></p>

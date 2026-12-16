@@ -3,13 +3,22 @@
 require_once __DIR__ . '/classes_database.php';
 require_once __DIR__ . '/registration_access.php';
 
-function requirePeriPasswordResetAccess(): void {
+function requirePeriPasswordResetAccess(bool $reportAddress = false): string {
   header('Cache-Control: no-store');
   header('Referrer-Policy: no-referrer');
-  if (AppSettings::instanceKey() !== 'peri' || !registrationAddressAllowed($_SERVER['REMOTE_ADDR'] ?? '')) {
+  $address = $_SERVER['REMOTE_ADDR'] ?? '';
+  if (AppSettings::instanceKey() !== 'peri' || !registrationAddressAllowed($address)) {
     http_response_code(403);
-    exit('Password reset is available only from the Peri lab network.');
+    $message = 'Password reset is available only from the Peri lab network.';
+    if ($reportAddress) {
+      header('Content-Type: text/plain; charset=UTF-8');
+      $observedAddress = filter_var($address, FILTER_VALIDATE_IP);
+      $message .= "\nIP address seen by the server: " . ($observedAddress === false ? 'unavailable' : $observedAddress);
+    }
+    exit($message);
   }
+
+  return $address;
 }
 
 final class PasswordReset extends Peri_Database {
