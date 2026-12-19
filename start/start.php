@@ -27,10 +27,27 @@
  <body class="bg-light">
  	<div class="container">
 		<div class="py-5 text-center">
-			<img class="d-block mx-auto mb-4" alt="" width="144" height="144" src="/images/peri-logo.jpg">
+			<button type="button" class="d-block mx-auto mb-4 p-0 border-0 bg-transparent focus-ring"
+			        data-bs-toggle="modal" data-bs-target="#version-dialog" aria-haspopup="dialog"
+			        aria-label="Show application version" title="Show application version">
+				<img class="d-block" alt="" width="144" height="144" src="/images/peri-logo.jpg">
+			</button>
       <h2><?php echo AppSettings::labName(); ?> Strain Database</h2>
       <p class="lead">Home</p>
     </div>
+
+	<div class="modal fade" id="version-dialog" tabindex="-1" aria-labelledby="version-title" aria-hidden="true">
+		<div class="modal-dialog modal-sm modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-body text-center p-4">
+					<p class="text-body-secondary mb-1"><?php echo AppSettings::labName(); ?> Strain Database</p>
+					<h2 class="h4 mb-3" id="version-title">Version <?php echo AppSettings::VERSION; ?></h2>
+					<button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<div class="container">
 		
 		<form class="needs-validation" action="" method="post">

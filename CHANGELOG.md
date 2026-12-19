@@ -1,5 +1,13 @@
 # Build history
 
+## Version 3.0.0
+
+This release follows Peri's original version and Elisa's version 2.0.0.
+
+- Click the photo at the top of the Home page to see the application version.
+  Dismiss the dialog with Close, Escape, or a click outside it.
+- For future releases, update `AppSettings::VERSION` in `classes/classes_app_settings.php`.
+
 ## 2026-12-09 — Confirm dashboard saves and trace live requests
 
 - Handoff, sendback, and final-move buttons now wait for a confirmed save before

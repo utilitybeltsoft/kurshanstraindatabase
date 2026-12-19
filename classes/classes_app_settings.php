@@ -1,6 +1,8 @@
 <?php
 
 class AppSettings {
+  public const VERSION = '3.0.0';
+
   private const APPDATA_DIR = '/opt/straindatabase/appdata';
   private const PERI_WEB_ROOT = '/var/www/html/ku/kurshanlabdatabase.org';
   private const PERI_APPDATA_DIR = '/home/ku/kurshanlabdatabase.org/appdata';
