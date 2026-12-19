@@ -1,3 +1,6 @@
 .DS_Store
 logging_files
 sequence_files
+
+# Private deployment settings belong outside the web root.
+/*_settings.php
